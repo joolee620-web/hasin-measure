@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasin-measure-v1.1.0';
+const CACHE_NAME = 'hasin-measure-v1.1.1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -42,7 +42,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  // Network-first for HTML, CSS, and JS so UI styles never lag behind HTML after deploy
+  const isAppAsset = req.mode === 'navigate'
+    || (req.headers.get('accept') || '').includes('text/html')
+    || url.pathname.endsWith('.css')
+    || url.pathname.endsWith('.js');
+
+  if (isAppAsset) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -50,13 +56,13 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         const copy = res.clone();
