@@ -1,0 +1,272 @@
+/* HASIN Measure v2.1.0 — Minimal Monochrome Line-Art Left Rail & 24-Item Trade Tray */
+/* 1.5px crisp white/light-gray strokes floating directly on dark canvas (no rainbow boxes). */
+
+#leftSlimRail {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 4px;
+  z-index: 42;
+  background: rgba(12, 16, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rail-btn {
+  width: 38px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #CBD5E1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  cursor: pointer;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+.rail-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail-btn.active {
+  color: #F8FAFC;
+  border-color: rgba(248, 250, 252, 0.65);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Trade tray container (bottom 1-row monochrome wireframe tray) */
+#tradeTrayWrap {
+  position: fixed;
+  left: 68px;
+  right: 12px;
+  bottom: 70px;
+  z-index: 41;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+#tradeTrayWrap.open {
+  display: flex;
+}
+
+#tradeCatBar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+#tradeCatBar::-webkit-scrollbar { display: none; }
+
+.trade-cat-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 16, 24, 0.78);
+  color: #94A3B8;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.trade-cat-btn.active {
+  color: #F8FAFC;
+  border-color: rgba(248, 250, 252, 0.85);
+  background: rgba(255, 255, 255, 0.10);
+}
+
+#tradeTray {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 14, 22, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+#tradeTray::-webkit-scrollbar { display: none; }
+
+.tray-item-btn {
+  min-width: 68px;
+  height: 62px;
+  padding: 5px 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #CBD5E1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+}
+.tray-item-btn svg {
+  width: 28px;
+  height: 24px;
+  stroke: #E2E8F0;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tray-item-btn span {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tray-item-btn.active {
+  border-color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.11);
+  color: #FFFFFF;
+}
+.tray-item-btn.recent::after {
+  content: '·';
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 14px;
+  color: #E2E8F0;
+  line-height: 1;
+}
+.tray-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 2px;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+/* Active continuous placement banner */
+#placeModePill {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 44;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 250, 252, 0.65);
+  background: rgba(12, 16, 24, 0.88);
+  color: #F8FAFC;
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+#placeModePill.open { display: inline-flex; }
+#placeModeCancelBtn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #E2E8F0;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Universal memo & 1-tap quick-tag chips in #objBottomBar */
+.memo-quick-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.memo-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#objMemoInput {
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 20, 30, 0.72);
+  color: #F8FAFC;
+  font-size: 11.5px;
+}
+.quick-tag-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.quick-tag-row::-webkit-scrollbar { display: none; }
+.quick-tag-chip {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.quick-tag-chip.active {
+  border-color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+@media (max-width: 480px) {
+  #leftSlimRail {
+    left: 6px;
+    width: 42px;
+    gap: 6px;
+  }
+  .rail-btn {
+    width: 32px;
+    height: 40px;
+    font-size: 8.5px;
+  }
+  #tradeTrayWrap {
+    left: 54px;
+    right: 6px;
+    bottom: 66px;
+  }
+}

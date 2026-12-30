@@ -5,6 +5,9 @@ function normalizeObjectItem(raw, idx = 0) {
     id: typeof o.id === 'string' && o.id ? o.id : 'F' + (idx + 1),
     type: 'freestanding',
     label: typeof o.label === 'string' && o.label.trim() ? o.label.trim() : '아일랜드',
+    cat: typeof o.cat === 'string' && o.cat ? o.cat : '가구',
+    itemKey: typeof o.itemKey === 'string' ? o.itemKey : '',
+    memo: typeof o.memo === 'string' ? o.memo.trim() : '',
     x: clampInt(o.x, -50000, 150000, 1500),
     y: clampInt(o.y, -50000, 150000, 1500),
     w: clampInt(o.w, 50, 30000, 1200),
@@ -42,7 +45,10 @@ function addFreestandingObject(custom = {}) {
     id: 'F' + (state.objSeq++),
     type: 'freestanding',
     label: custom.label || '아일랜드',
-    x, y, w, d, h, bottom, rot: 0
+    cat: custom.cat || '가구',
+    itemKey: custom.itemKey || '',
+    memo: custom.memo || '',
+    x, y, w, d, h, bottom, rot: Number.isFinite(Number(custom.rot)) ? Number(custom.rot) : 0
   }, state.objects.length);
   state.objects.push(obj);
   openObjectBar(obj.id);
@@ -67,6 +73,7 @@ function openObjectBar(objId) {
   if ($('objHInput')) $('objHInput').value = String(obj.h);
   if ($('objBottomInput')) $('objBottomInput').value = String(obj.bottom);
   bar.classList.add('open');
+  if (window.HasinTradeRail && window.HasinTradeRail.renderQuickTagsForObj) window.HasinTradeRail.renderQuickTagsForObj(obj);
   renderFloorSvg(computeGeometry());
 }
 
@@ -96,13 +103,14 @@ function renderObjectsSvg(geo, scale, tx, ty) {
     const sw = Math.max(18, o.w * scale);
     const sd = Math.max(14, o.d * scale);
     const isSel = o.id === state.activeObjId;
-    const stroke = isSel ? '#5EEAD4' : '#2DD4BF';
-    const fill = isSel ? 'rgba(45,212,191,0.24)' : 'rgba(45,212,191,0.14)';
+    const stroke = isSel ? '#FFFFFF' : '#CBD5E1';
+    const fill = isSel ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
 
     out += `<g data-obj-id="${o.id}" style="cursor:pointer;">`;
     out += `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sd.toFixed(1)}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.7}" stroke-dasharray="${isSel ? 'none' : '6 3'}"/>`;
-    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 - 2).toFixed(1)}" text-anchor="middle" fill="#99F6E4" font-size="11" font-weight="700">${escapeHtml(o.label)}</text>`;
-    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + 11).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="600" font-family="monospace">${fmtNum(o.w)}×${fmtNum(o.d)}</text>`;
+    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 - (o.memo ? 6 : 2)).toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700">${escapeHtml(o.label)}</text>`;
+    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + (o.memo ? 6 : 10)).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-size="9" font-weight="600" font-family="monospace">${fmtNum(o.w)}×${fmtNum(o.d)}</text>`;
+    if (o.memo) out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + 17).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8.5" font-weight="600" opacity="0.88">${escapeHtml(o.memo)}</text>`;
     out += `</g>`;
 
     if (isSel && showDetail && geo && geo.bounds && isFinite(geo.bounds.minX)) {
@@ -170,6 +178,7 @@ function bindObjectEvents() {
       o.d = clampInt($('objDInput').value, 50, 30000, o.d);
       o.h = clampInt($('objHInput').value, 50, 10000, o.h);
       o.bottom = clampInt($('objBottomInput').value, 0, 10000, o.bottom);
+      if ($('objMemoInput')) o.memo = $('objMemoInput').value.trim();
       saveState();
       renderAll();
       playBeep();

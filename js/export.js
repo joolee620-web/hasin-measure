@@ -7,7 +7,7 @@ function buildExportPayload() {
   return {
     schemaVersion: typeof WORLD_SCHEMA_VERSION !== 'undefined' ? WORLD_SCHEMA_VERSION : SCHEMA_VERSION,
     legacySchemaVersion: SCHEMA_VERSION,
-    appVersion: 'v2.0.5',
+    appVersion: 'v2.1.0',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
@@ -32,6 +32,11 @@ function buildExportPayload() {
           };
         })
       : undefined,
+    siteName: (typeof getActiveSite === 'function' && getActiveSite()) ? getActiveSite().name : undefined,
+    allRooms: (typeof getActiveSite === 'function' && getActiveSite() && Array.isArray(getActiveSite().rooms)) ? getActiveSite().rooms.map(r => {
+      const st = r.snapshot || r.state || r;
+      return { id: r.id, name: r.name, mode: st.mode || 'rect', globalH: st.globalH || 2400, rectW: st.rectW || 0, rectD: st.rectD || 0, objects: st.objects || [], columns: st.columns || [], walls: st.walls || [] };
+    }) : undefined,
     objects: (state.objects || []).length > 0 ? state.objects : undefined,
     columns: (state.columns || []).length > 0
       ? state.columns.map(c => ({
