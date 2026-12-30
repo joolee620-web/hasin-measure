@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasin-measure-v1.6.0';
+const CACHE_NAME = 'hasin-measure-v1.6.0-r2';
 const STATIC_ASSETS = [
   './',
   './index.html',
