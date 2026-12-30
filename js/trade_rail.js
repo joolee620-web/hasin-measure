@@ -1,4 +1,4 @@
-// HASIN Measure v2.1.0 — Left Slim Rail (삽입·선택·표시·측정), 5-Trade Tray & Continuous Tap Placement
+// HASIN Measure v2.1.3 — Left Slim Rail (삽입·선택·표시·측정), 5-Trade Tray & Continuous Tap Placement
 (function (root) {
   'use strict';
 
