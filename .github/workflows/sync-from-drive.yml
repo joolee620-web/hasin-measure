@@ -128,4 +128,3 @@ jobs:
           fi
           git commit -m "chore: sync ${ZIP_NAME} from Google Drive"
           git push origin main
-  workflow_dispatch:
