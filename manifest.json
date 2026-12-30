@@ -1,0 +1,20 @@
+{
+  "name": "하신 · HASHIN Measure",
+  "short_name": "HASHIN Measure",
+  "description": "Bosch GLM 50-27 CG 레이저 실측 및 도면·입면도 도구 (Galaxy Z Fold7 · 태블릿 최적화)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#131720",
+  "theme_color": "#131720",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
