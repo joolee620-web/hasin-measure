@@ -6,7 +6,7 @@ function buildExportPayload() {
   const geo = computeGeometry();
   return {
     schemaVersion: SCHEMA_VERSION,
-    appVersion: 'v1.1.1',
+    appVersion: 'v1.2.0',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
@@ -55,6 +55,7 @@ function buildExportPayload() {
       direction: w.direction,
       directionSymbol: w.directionSymbol,
       angleDeg: w.angleDeg,
+      hasPhoto: typeof hasWallPhoto === 'function' ? hasWallPhoto(w.id) : false,
       rawMm: w.rawMm ?? w.lengthMm,
       lengthMm: w.lengthMm,
       start: w.start,

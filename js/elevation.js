@@ -154,6 +154,7 @@ function openElevationForWall(wallId) {
   state.selectedWallId = wallId;
   state.editingElevId = null;
   openSheet('elevBackdrop');
+  if (typeof syncElevPhotoLayer === 'function') syncElevPhotoLayer(wallId);
   saveState();
   renderAll();
 }

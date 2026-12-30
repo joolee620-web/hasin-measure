@@ -217,6 +217,7 @@ function deleteSite(siteId) {
   if (!sitesStore || sitesStore.sites.length <= 1) return false;
   const idx = sitesStore.sites.findIndex(s => s.id === siteId);
   if (idx < 0) return false;
+  if (typeof deletePhotosByPrefix === 'function') deletePhotosByPrefix(`${siteId}:`);
   sitesStore.sites.splice(idx, 1);
   if (sitesStore.activeSiteId === siteId) {
     const next = sitesStore.sites[0];
@@ -307,6 +308,7 @@ function deleteRoom(roomId) {
   if (!site || site.rooms.length <= 1) return false;
   const idx = site.rooms.findIndex(r => r.id === roomId);
   if (idx < 0) return false;
+  if (typeof deletePhotosByPrefix === 'function') deletePhotosByPrefix(`${site.id}:${roomId}:`);
   site.rooms.splice(idx, 1);
   if (sitesStore.activeRoomId === roomId) {
     const next = site.rooms[0];

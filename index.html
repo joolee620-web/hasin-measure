@@ -178,7 +178,7 @@
   <div id="deviceSheetBackdrop" class="sheet-backdrop top-anchor top-right" role="dialog" aria-modal="true" aria-label="기기 및 내보내기 메뉴">
     <div class="pop-card" id="deviceSheetCard">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.1.1</span></span>
+        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.2.0</span></span>
         <button id="deviceSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
 
@@ -311,7 +311,25 @@
           </div>
         </div>
 
-        <div class="elev-canvas-wrap">
+        <div id="elevPhotoStrip" class="elev-photo-strip" aria-label="배경 사진 트레이싱">
+          <input id="elevPhotoInput" type="file" accept="image/*" style="display:none;" aria-hidden="true">
+          <button id="elevPhotoPickBtn" class="ep-btn" type="button" title="배경 사진 촬영 또는 불러오기">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>사진</span>
+          </button>
+          <div class="ep-opacity-wrap" title="사진 투명도">
+            <input id="elevPhotoOpacity" type="range" min="10" max="100" value="45" aria-label="사진 투명도" disabled>
+            <span id="elevPhotoOpacityVal" class="ep-pct">45%</span>
+          </div>
+          <button id="elevPhotoAdjustBtn" class="ep-btn" type="button" title="드래그로 사진 위치 조정" disabled>조정</button>
+          <button id="elevPhotoZoomOut" class="ep-btn icon-sq" type="button" aria-label="사진 축소" title="축소" disabled>−</button>
+          <button id="elevPhotoZoomIn" class="ep-btn icon-sq" type="button" aria-label="사진 확대" title="확대" disabled>+</button>
+          <button id="elevPhotoFitBtn" class="ep-btn" type="button" title="사진 위치 초기화" disabled>Fit</button>
+          <button id="elevPhotoDelBtn" class="ep-btn danger" type="button" title="배경 사진 삭제" disabled>삭제</button>
+        </div>
+
+        <div id="elevCanvasWrap" class="elev-canvas-wrap">
+          <img id="elevPhotoBg" class="elev-photo-bg" alt="">
           <svg id="elevSvg" class="elev-svg" viewBox="0 0 600 280" role="img" aria-label="벽면 입면도"></svg>
         </div>
 
@@ -445,23 +463,24 @@
     </div>
   </div>
 
-  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.1.1</div>
+  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.2.0</div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   
-  <script src="./js/geometry.js"></script>
-  <script src="./js/geometry_math.js"></script>
-  <script src="./js/storage.js"></script>
-  <script src="./js/pbd.js"></script>
-  <script src="./js/ble.js"></script>
-  <script src="./js/canvas_math.js"></script>
-  <script src="./js/canvas.js"></script>
-  <script src="./js/elevation.js"></script>
-  <script src="./js/export.js"></script>
-  <script src="./js/ui.js"></script>
-  <script src="./js/app_gestures.js"></script>
-  <script src="./js/app_modals.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/geometry.js?v=1.2.0"></script>
+  <script src="./js/geometry_math.js?v=1.2.0"></script>
+  <script src="./js/storage.js?v=1.2.0"></script>
+  <script src="./js/pbd.js?v=1.2.0"></script>
+  <script src="./js/ble.js?v=1.2.0"></script>
+  <script src="./js/canvas_math.js?v=1.2.0"></script>
+  <script src="./js/canvas.js?v=1.2.0"></script>
+  <script src="./js/photo_store.js?v=1.2.0"></script>
+  <script src="./js/elevation.js?v=1.2.0"></script>
+  <script src="./js/export.js?v=1.2.0"></script>
+  <script src="./js/ui.js?v=1.2.0"></script>
+  <script src="./js/app_gestures.js?v=1.2.0"></script>
+  <script src="./js/app_modals.js?v=1.2.0"></script>
+  <script src="./js/app.js?v=1.2.0"></script>
 </body>
 </html>

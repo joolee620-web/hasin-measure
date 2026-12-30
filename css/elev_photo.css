@@ -1,0 +1,96 @@
+/* v1.2.0: Elevation Background Photo Tracing (frosted dark glass) */
+.elev-photo-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.04);
+}
+.ep-btn {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+  color: #E2E8F0;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ep-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.ep-btn.active {
+  background: rgba(147, 197, 253, 0.20);
+  border-color: rgba(147, 197, 253, 0.48);
+  color: #BFDBFE;
+}
+.ep-btn.danger {
+  background: rgba(253, 164, 175, 0.14);
+  border-color: rgba(253, 164, 175, 0.34);
+  color: #FDA4AF;
+}
+.ep-btn.icon-sq {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+.ep-opacity-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 120px;
+  min-width: 112px;
+}
+.ep-opacity-wrap input[type="range"] {
+  flex: 1;
+  min-width: 58px;
+  height: 4px;
+  accent-color: #93C5FD;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ep-pct {
+  font-size: 10.5px;
+  color: #B6C2D6;
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.elev-canvas-wrap {
+  position: relative;
+  overflow: hidden;
+}
+.elev-canvas-wrap.photo-adjust-on {
+  outline: 1.5px dashed rgba(147, 197, 253, 0.55);
+  touch-action: none;
+  cursor: grab;
+}
+.elev-photo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  pointer-events: none;
+  display: none;
+  z-index: 1;
+}
+.elev-canvas-wrap .elev-svg {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+.elev-canvas-wrap.photo-adjust-on .elev-svg {
+  pointer-events: none;
+}
