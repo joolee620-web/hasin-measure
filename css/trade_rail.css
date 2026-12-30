@@ -172,10 +172,10 @@
 /* Active continuous placement banner */
 #placeModePill {
   position: fixed;
-  top: 56px;
+  top: 98px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 44;
+  z-index: 52;
   display: none;
   align-items: center;
   gap: 8px;
@@ -268,5 +268,10 @@
     left: 54px;
     right: 6px;
     bottom: 66px;
+  }
+  #placeModePill {
+    top: 106px;
+    max-width: calc(100vw - 24px);
+    font-size: 11px;
   }
 }
