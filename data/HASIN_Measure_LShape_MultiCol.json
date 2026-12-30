@@ -496,8 +496,22 @@
             "dMm": 300
           }
         ],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 0,
+          "y": 0
+        },
+        "zoneIds": [
+          "L자 거실"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 0,
+        "y": 0
+      },
+      "zoneIds": [
+        "L자 거실"
+      ]
     }
   ],
   "objects": [

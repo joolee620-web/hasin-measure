@@ -103,15 +103,18 @@ function renderObjectsSvg(geo, scale, tx, ty) {
     const sw = Math.max(18, o.w * scale);
     const sd = Math.max(14, o.d * scale);
     const isSel = o.id === state.activeObjId;
-    const stroke = isSel ? '#FFFFFF' : '#CBD5E1';
-    const fill = isSel ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
-
-    out += `<g data-obj-id="${o.id}" style="cursor:pointer;">`;
-    out += `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sd.toFixed(1)}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.7}" stroke-dasharray="${isSel ? 'none' : '6 3'}"/>`;
-    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 - (o.memo ? 6 : 2)).toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700">${escapeHtml(o.label)}</text>`;
-    out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + (o.memo ? 6 : 10)).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-size="9" font-weight="600" font-family="monospace">${fmtNum(o.w)}×${fmtNum(o.d)}</text>`;
-    if (o.memo) out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + 17).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8.5" font-weight="600" opacity="0.88">${escapeHtml(o.memo)}</text>`;
-    out += `</g>`;
+    if (window.HasinCadSymbols && typeof window.HasinCadSymbols.renderPlanSymbol === 'function') {
+      out += window.HasinCadSymbols.renderPlanSymbol(o, sx, sy, sw, sd, isSel);
+    } else {
+      const stroke = isSel ? '#FFFFFF' : '#CBD5E1';
+      const fill = isSel ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+      out += `<g data-obj-id="${o.id}" style="cursor:pointer;">`;
+      out += `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sd.toFixed(1)}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.7}" stroke-dasharray="${isSel ? 'none' : '6 3'}"/>`;
+      out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 - (o.memo ? 6 : 2)).toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700">${escapeHtml(o.label)}</text>`;
+      out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + (o.memo ? 6 : 10)).toFixed(1)}" text-anchor="middle" fill="#94A3B8" font-size="9" font-weight="600" font-family="monospace">${fmtNum(o.w)}×${fmtNum(o.d)}</text>`;
+      if (o.memo) out += `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sd / 2 + 17).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8.5" font-weight="600" opacity="0.88">${escapeHtml(o.memo)}</text>`;
+      out += `</g>`;
+    }
 
     if (isSel && showDetail && geo && geo.bounds && isFinite(geo.bounds.minX)) {
       const b = geo.bounds;

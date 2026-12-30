@@ -347,6 +347,7 @@ function deleteRoom(roomId) {
 }
 
 function renderSiteRoomUi() {
+  if (window.HasinZoneView && typeof window.HasinZoneView.render === "function") window.HasinZoneView.render();
   if (!sitesStore) return;
   const site = getActiveSite();
   const room = getActiveRoom();

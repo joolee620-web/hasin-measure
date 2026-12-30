@@ -432,6 +432,11 @@ function renderFloorSvg(geo) {
     html += `</g>`;
   }
 
+  // Zone ghost overlay (v2.3.0)
+  if (window.HasinZoneView && typeof window.HasinZoneView.renderGhostIntoPlanSvg === 'function') {
+    html += window.HasinZoneView.renderGhostIntoPlanSvg(geo, cam.scale, tx, ty);
+  }
+
   // Freestanding Furniture Objects (v1.7.0)
   if (typeof renderObjectsSvg === 'function') {
     html += renderObjectsSvg(geo, cam.scale, tx, ty);

@@ -1,4 +1,4 @@
-// HASIN Measure v2.1.6 — Built-in Saved Plans Loader (저장 도면)
+// HASIN Measure v2.3.0 — Built-in Saved Plans Loader (저장 도면)
 // Loads completed multi-room JSON drawings offline from ./data/*.json (precached by sw.js).
 (function (root) {
   'use strict';
@@ -35,6 +35,8 @@
       toleranceMode: src.toleranceMode || 'min',
       ceilingHeightMm: ceilingH,
       rect: { W: rectW, D: rectD },
+      worldOriginMm: (src.worldOriginMm || raw.worldOriginMm || { x: 0, y: 0 }),
+      zoneIds: Array.isArray(src.zoneIds) ? src.zoneIds.slice() : (Array.isArray(raw.zoneIds) ? raw.zoneIds.slice() : [raw.name || src.roomName || '공간']),
       segments: JSON.parse(JSON.stringify(segs)),
       objects: JSON.parse(JSON.stringify(Array.isArray(src.objects) ? src.objects : (Array.isArray(raw.objects) ? raw.objects : []))),
       columns: JSON.parse(JSON.stringify(Array.isArray(src.columns) ? src.columns : (Array.isArray(raw.columns) ? raw.columns : []))),
@@ -165,7 +167,38 @@
     ).join('');
     section.appendChild(grid);
 
-    const anchor = $('openJsonBtn') ? $('openJsonBtn').parentElement : null;
+    const openBtn = $('openJsonBtn');
+    if (openBtn && !$('importJsonBtn')) {
+      const impBtn = document.createElement('button');
+      impBtn.id = 'importJsonBtn';
+      impBtn.type = 'button';
+      impBtn.className = 'menu-item';
+      impBtn.innerHTML = '<span>JSON 불러오기</span><span class="menu-badge">열기</span>';
+      const fileInput = document.createElement('input');
+      fileInput.id = 'importJsonFileInput';
+      fileInput.type = 'file';
+      fileInput.accept = '.json,application/json';
+      fileInput.style.display = 'none';
+      openBtn.parentElement.insertBefore(impBtn, openBtn.nextSibling);
+      openBtn.parentElement.insertBefore(fileInput, impBtn.nextSibling);
+      impBtn.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+      fileInput.addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            importJsonPayload(parsed, file.name.replace(/\.json$/i, ''));
+          } catch (err) {
+            showToast('유효한 JSON 도면 파일이 아닙니다');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    const anchor = openBtn ? openBtn.parentElement : null;
     if (anchor && anchor.parentElement === card) {
       card.insertBefore(section, anchor);
     } else {

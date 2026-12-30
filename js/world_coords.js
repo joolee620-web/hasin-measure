@@ -415,12 +415,23 @@
       ? cloned.objects.map((o, i) => migrateObjectItem(o, i))
       : [];
 
+    const rawOrigin = cloned.worldOriginMm && typeof cloned.worldOriginMm === 'object' ? cloned.worldOriginMm : {};
+    const worldOriginMm = {
+      x: Number.isFinite(Number(rawOrigin.x)) ? Math.round(Number(rawOrigin.x)) : 0,
+      y: Number.isFinite(Number(rawOrigin.y)) ? Math.round(Number(rawOrigin.y)) : 0
+    };
+    const zoneIds = Array.isArray(cloned.zoneIds)
+      ? cloned.zoneIds.map(z => String(z || '').trim()).filter(Boolean)
+      : (cloned.roomName ? [String(cloned.roomName).trim()] : []);
+
     return Object.assign({}, cloned, {
       schemaVersion: WORLD_SCHEMA_VERSION,
       legacySchemaVersion: cloned.schemaVersion !== WORLD_SCHEMA_VERSION ? cloned.schemaVersion : (cloned.legacySchemaVersion || 'hasin-measure/v1'),
       originMode: 'minXY',
       activeView,
       ceilingHeightMm: wallH,
+      worldOriginMm,
+      zoneIds,
       segments,
       columns,
       objects

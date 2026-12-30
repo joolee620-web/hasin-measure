@@ -358,7 +358,7 @@
 
   function render3DScene() {
     if (!initThreeIfNeeded()) return;
-    rebuildScene();
+    rebuildScene(); if (root.HasinDraft3D) root.HasinDraft3D.onSceneRender(engine.scene);
     if (engine.activeView === '3d') applyPerspFromOrbit();
     else applyOrthoWithPan();
     drawFrame();
@@ -396,7 +396,7 @@
       return;
     }
     engine.activeView = initialView || '3d';
-    rebuildScene();
+    rebuildScene(); if (root.HasinDraft3D) root.HasinDraft3D.onSceneRender(engine.scene);
     setSceneView(engine.activeView, false);
   }
 
@@ -462,6 +462,7 @@
         return;
       }
 
+      if (root.HasinDraft3D && root.HasinDraft3D.getMode() === "wall") root.HasinDraft3D.handlePointerMove(e.clientX, e.clientY);
       if (!engine.lastDrag) return;
       const dx = e.clientX - engine.lastDrag.x;
       const dy = e.clientY - engine.lastDrag.y;
@@ -492,7 +493,7 @@
       const wasTap = engine.tapStart && engine.pointers.size === 1 && Math.hypot(e.clientX - engine.tapStart.x, e.clientY - engine.tapStart.y) < 8 && (Date.now() - engine.tapStart.t) < 450;
       engine.pointers.delete(e.pointerId);
       if (engine.pointers.size === 0) { engine.lastDrag = null; engine.tapStart = null; }
-      if (wasTap && root.HasinSceneInteract) root.HasinSceneInteract.pickAtClientPos(e.clientX, e.clientY);
+      if (wasTap) { if (root.HasinDraft3D && root.HasinDraft3D.handleTap(e.clientX, e.clientY)) return; if (root.HasinSceneInteract) root.HasinSceneInteract.pickAtClientPos(e.clientX, e.clientY); }
     };
     canvas.addEventListener('pointerup', endPtr);
     canvas.addEventListener('pointercancel', endPtr);

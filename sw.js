@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasin-measure-v2.1.6';
+const CACHE_NAME = 'hasin-measure-v2.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,9 @@ const STATIC_ASSETS = [
   './js/catalog_24.js',
   './js/trade_rail.js',
   './js/saved_plans.js',
+  './js/cad_symbols.js',
+  './js/zone_view.js',
+  './js/scene_draft3d.js',
   './js/app.js',
   './data/HASIN_Measure_32pyeong_Apartment.json',
   './data/HASIN_Measure_LShape_MultiCol.json',

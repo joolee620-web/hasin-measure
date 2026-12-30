@@ -191,8 +191,24 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 0,
+          "y": 7200
+        },
+        "zoneIds": [
+          "현관",
+          "거실"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 0,
+        "y": 7200
+      },
+      "zoneIds": [
+        "현관",
+        "거실"
+      ]
     },
     {
       "id": "rm_myair48d_zy4q",
@@ -343,8 +359,28 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 0,
+          "y": 3000
+        },
+        "zoneIds": [
+          "거실",
+          "작은방",
+          "안방",
+          "현관"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 0,
+        "y": 3000
+      },
+      "zoneIds": [
+        "거실",
+        "작은방",
+        "안방",
+        "현관"
+      ]
     },
     {
       "id": "rm_myair6u4_9np9",
@@ -575,8 +611,28 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 2600,
+          "y": 0
+        },
+        "zoneIds": [
+          "주방",
+          "작은방",
+          "욕실",
+          "안방"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 2600,
+        "y": 0
+      },
+      "zoneIds": [
+        "주방",
+        "작은방",
+        "욕실",
+        "안방"
+      ]
     },
     {
       "id": "rm_myairaeo_k4yp",
@@ -767,8 +823,26 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 3600,
+          "y": 3000
+        },
+        "zoneIds": [
+          "안방",
+          "거실",
+          "주방"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 3600,
+        "y": 3000
+      },
+      "zoneIds": [
+        "안방",
+        "거실",
+        "주방"
+      ]
     },
     {
       "id": "rm_myairdlf_8i4q",
@@ -919,8 +993,26 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 0,
+          "y": 0
+        },
+        "zoneIds": [
+          "작은방",
+          "주방",
+          "거실"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 0,
+        "y": 0
+      },
+      "zoneIds": [
+        "작은방",
+        "주방",
+        "거실"
+      ]
     },
     {
       "id": "rm_myairg5n_t335",
@@ -1151,8 +1243,24 @@
         ],
         "columns": [],
         "segments": [],
-        "extraWalls": []
-      }
+        "extraWalls": [],
+        "worldOriginMm": {
+          "x": 5600,
+          "y": 0
+        },
+        "zoneIds": [
+          "욕실",
+          "주방"
+        ]
+      },
+      "worldOriginMm": {
+        "x": 5600,
+        "y": 0
+      },
+      "zoneIds": [
+        "욕실",
+        "주방"
+      ]
     }
   ],
   "objects": [
