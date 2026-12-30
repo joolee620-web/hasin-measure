@@ -189,18 +189,27 @@ function syncElevDrawerDom() {
 function toggleElevOriginX() {
   const wall = getSelectedWall();
   const wallW = wall ? wall.lengthMm : 3600;
-  const wVal = clampInt($('elW').value, 1, 150000, 900);
-  const prevCanonX = elevCanonX(clampInt($('elX').value, 0, 150000, 0), wVal, wallW);
+  const activeItem = wall && state.editingElevId ? (wall.elevations || []).find(e => e.id === state.editingElevId) : null;
+  const wVal = activeItem ? (activeItem.w ?? activeItem.wMm ?? 900) : clampInt($('elW').value, 1, 150000, 900);
+  const prevCanonX = activeItem
+    ? (activeItem.x ?? activeItem.xMm ?? 0)
+    : elevCanonX(clampInt($('elX').value, 0, 150000, 0), wVal, wallW);
   state.elevOriginX = state.elevOriginX === 'R' ? 'L' : 'R';
   $('elX').value = String(Math.round(elevDispX(prevCanonX, wVal, wallW)));
+  saveState();
   renderElevationSheet(computeGeometry());
 }
 function toggleElevOriginY() {
+  const wall = getSelectedWall();
   const wallH = state.ceilingHeightMm;
-  const hVal = clampInt($('elH').value, 1, 30000, 2100);
-  const prevCanonY = elevCanonY(clampInt($('elY').value, 0, 30000, 0), hVal, wallH);
+  const activeItem = wall && state.editingElevId ? (wall.elevations || []).find(e => e.id === state.editingElevId) : null;
+  const hVal = activeItem ? (activeItem.h ?? activeItem.hMm ?? 2100) : clampInt($('elH').value, 1, 30000, 2100);
+  const prevCanonY = activeItem
+    ? (activeItem.bottom ?? activeItem.yMm ?? 0)
+    : elevCanonY(clampInt($('elY').value, 0, 30000, 0), hVal, wallH);
   state.elevOriginY = state.elevOriginY === 'CL' ? 'FL' : 'CL';
   $('elY').value = String(Math.round(elevDispY(prevCanonY, hVal, wallH)));
+  saveState();
   renderElevationSheet(computeGeometry());
 }
 function toggleElevPureCanvas() {
@@ -273,6 +282,9 @@ function renderElevationSheet(geo) {
     document.querySelectorAll('[data-door-swing]').forEach(b => b.classList.toggle('active', b.dataset.doorSwing === (state.selectedDoorSwing || 'in')));
   }
   $('elCancelEditBtn').style.display = isEditing ? 'inline-flex' : 'none';
+  if ($('elDeleteBtn')) $('elDeleteBtn').style.display = isEditing ? 'inline-flex' : 'none';
+  const addRowEl = document.querySelector('.elev-fs-addrow');
+  if (addRowEl) addRowEl.classList.toggle('is-editing', isEditing);
 
   checkElevBounds(wallW, wallH);
   renderElevationSvg(wall, wallW, wallH);
@@ -320,7 +332,7 @@ function renderElevationSheet(geo) {
 function renderElevationSvg(wall, wallW, wallH) {
   const svg = $('elevSvg');
   const VW = 600, VH = 280;
-  const padL = 52, padR = 24, padT = 22, padB = 40;
+  const padL = 68, padR = 32, padT = 30, padB = 40;
   const availW = VW - padL - padR;
   const availH = VH - padT - padB;
   const scale = Math.min(availW / Math.max(wallW, 100), availH / Math.max(wallH, 100));
@@ -331,11 +343,12 @@ function renderElevationSvg(wall, wallW, wallH) {
 
   const sx = x => ox + x * scale;
   const sy = y => oy + drawH - y * scale;
+  const isCL = state.elevOriginY === 'CL';
 
   let html = `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#131922" stroke="#E6ECF5" stroke-width="2"/>`;
   html += `<line x1="${(ox - 14).toFixed(1)}" y1="${(oy + drawH).toFixed(1)}" x2="${(ox + drawW + 14).toFixed(1)}" y2="${(oy + drawH).toFixed(1)}" stroke="#E6ECF5" stroke-width="2.6"/>`;
-  html += `<text x="${(ox - 7).toFixed(1)}" y="${(oy + drawH + 4).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="10" font-weight="600" font-family="monospace">FL ±0</text>`;
-  html += `<text x="${(ox - 7).toFixed(1)}" y="${(oy + 5).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="10" font-weight="600" font-family="monospace">+${fmtNum(wallH)}</text>`;
+  html += `<text x="${(ox - 18).toFixed(1)}" y="${(oy + drawH + 4).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="10" font-weight="600" font-family="monospace">${isCL ? '-' + fmtNum(wallH) : 'FL ±0'}</text>`;
+  html += `<text x="${(ox - 18).toFixed(1)}" y="${(oy + 5).toFixed(1)}" text-anchor="end" fill="#94A3B8" font-size="10" font-weight="600" font-family="monospace">${isCL ? 'CL ±0' : '+' + fmtNum(wallH)}</text>`;
   html += `<text x="${(ox + drawW / 2).toFixed(1)}" y="${(oy + drawH + 26).toFixed(1)}" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="600" font-family="monospace">W = ${fmtNum(wallW)} mm</text>`;
 
   for (let gx = 1000; gx < wallW; gx += 1000) {
@@ -343,13 +356,14 @@ function renderElevationSvg(wall, wallW, wallH) {
     html += `<line x1="${px.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${px.toFixed(1)}" y2="${(oy + drawH).toFixed(1)}" stroke="#222E3D" stroke-width="1" stroke-dasharray="3 3"/>`;
   }
 
-  (wall.elevations || []).forEach(item => {
+  (wall.elevations || []).forEach((raw, idx) => {
+    const item = typeof normalizeElevItem === 'function' ? normalizeElevItem(raw, idx, wallH) : raw;
     const meta = ELEV_TYPES[item.type] || ELEV_TYPES.door;
     const isSel = item.id === state.editingElevId;
-    const ex = sx(item.xMm);
-    const ew = Math.max(item.wMm * scale, 6);
-    const eh = Math.max(item.hMm * scale, 6);
-    const ey = sy(item.yMm + item.hMm);
+    const ex = sx(item.x);
+    const ew = Math.max(item.w * scale, 6);
+    const eh = Math.max(item.h * scale, 6);
+    const ey = sy(item.bottom + item.h);
 
     html += `<g data-elev-svg="${item.id}" style="cursor:pointer;">`;
     html += `<rect x="${ex.toFixed(1)}" y="${ey.toFixed(1)}" width="${ew.toFixed(1)}" height="${eh.toFixed(1)}" fill="${meta.fill}" stroke="${isSel ? '#F1F5F9' : meta.stroke}" stroke-width="${isSel ? 2.6 : 1.8}"/>`;
@@ -443,6 +457,15 @@ function saveElevItem() {
     }
     state.editingElevId = null;
   } else {
+    const dup = (wall.elevations || []).find((e, idx) => {
+      const n = typeof normalizeElevItem === 'function' ? normalizeElevItem(e, idx, wallH) : e;
+      return n.type === type && Math.abs((n.x ?? n.xMm) - xMm) < 50 && Math.abs((n.bottom ?? n.yMm) - yMm) < 50;
+    });
+    if (dup) {
+      showToast('이미 같은 위치에 항목이 있어 기존 항목을 열었습니다');
+      startEditElev(dup.id);
+      return;
+    }
     const created = normalizeElevItem({
       id: 'E' + (state.elevSeq++), type, label, x: xMm, bottom: yMm, w: wMm, h: hMm, d: dMm, doorHinge, doorSwing
     }, wall.elevations.length, state.ceilingHeightMm);

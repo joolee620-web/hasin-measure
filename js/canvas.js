@@ -48,13 +48,7 @@ function renderPillsAndSheets(geo) {
     vmElev.setAttribute('aria-selected', String(isElev));
     if (elevHint) elevHint.classList.toggle('show', isElev);
   }
-  const symBtn = $('planSymToggleBtn');
-  if (symBtn) {
-    const on = state.showPlanSymbols !== false;
-    symBtn.classList.toggle('active', on);
-    symBtn.setAttribute('aria-pressed', String(on));
-    symBtn.textContent = on ? '기호 ON' : '기호 OFF';
-  }
+  if (typeof syncDisplayPopoverUi === 'function') syncDisplayPopoverUi();
   const closeBtn = $('contCloseBtn');
   if (closeBtn) {
     const closedNow = isCont && isEffectivelyClosed(geo);
@@ -110,12 +104,7 @@ function renderPillsAndSheets(geo) {
       $('warpWarnText').textContent = `⚠ 벽 틀어짐 Δ${fmtNum(tolEval.errMm)}mm`;
     }
   }
-  const qp = $('diagQuickPill');
-  if (qp) {
-    qp.style.display = geo.walls.length >= 4 ? 'inline-flex' : 'none';
-    qp.style.background = state.showDiagGuide ? 'rgba(252, 211, 77, 0.18)' : 'var(--surface)';
-    $('diagQuickLabel').textContent = state.showDiagGuide ? '대각선 ON' : '대각선';
-  }
+  // diagQuickPill consolidated into 표시 popover (v1.7.0)
 }
 
 function renderFloorSvg(geo) {
@@ -176,7 +165,7 @@ function renderFloorSvg(geo) {
     // Subtle center label only if bounding box is big enough
     const boxW = geo.bounds.width * cam.scale;
     const boxH = geo.bounds.height * cam.scale;
-    if (boxW > 110 && boxH > 80) {
+    if (boxW > 110 && boxH > 80 && !(Array.isArray(state.objects) && state.objects.length > 0)) {
       const safePt = findSafeLabelPoint(geo);
       const labelX = tx(safePt.xMm);
       const labelY = ty(safePt.yMm);
@@ -268,7 +257,7 @@ function renderFloorSvg(geo) {
     if (Math.abs(angleDeg) < 2) angleDeg = 0;
     if (Math.abs(Math.abs(angleDeg) - 90) < 2) angleDeg = angleDeg < 0 ? -90 : 90;
 
-    const offsetPx = 15;
+    const offsetPx = ny > 0.5 ? 30 : (ny < -0.5 ? 24 : 26);
     const isVert = Math.abs(angleDeg) > 45;
     const labelStr = fmtNum(w.lengthMm);
     const showId = false;
@@ -343,13 +332,15 @@ function renderFloorSvg(geo) {
   labels.forEach(lb => {
     if (lb.kind === 'closure') {
       html += `<text x="${lb.x.toFixed(1)}" y="${(lb.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="${lb.color}" class="cad-dim-text">${lb.text}</text>`;
-    } else {
+    } else if (state.showWallDims !== false) {
       const tr = lb.angle !== 0 ? ` transform="rotate(${lb.angle.toFixed(1)} ${lb.x.toFixed(1)} ${lb.y.toFixed(1)})"` : '';
-      const fullText = lb.showId ? `${lb.id} ${lb.text}` : lb.text;
-      const idAlpha = lb.isSel ? '0.92' : '0.58';
-      html += `<g data-label-wall="${lb.id}"${tr}>`;
+      const wLocked = Boolean(state.wallLocks && state.wallLocks[lb.id]);
+      const col = wLocked ? '#86EFAC' : lb.color;
+      const idAlpha = lb.isSel ? '0.92' : '0.62';
+      html += `<g data-label-wall="${lb.id}" data-cad-locked="${wLocked ? '1' : '0'}"${tr} style="cursor:pointer;">`;
+      html += `<rect x="${(lb.x - lb.w / 2 - 6).toFixed(1)}" y="${(lb.y - 22).toFixed(1)}" width="${(lb.w + 12).toFixed(1)}" height="32" fill="transparent"/>`;
       html += `<text x="${lb.x.toFixed(1)}" y="${(lb.y - 10.5).toFixed(1)}" text-anchor="middle" fill="rgba(253, 164, 175, ${idAlpha})" class="cad-wall-id-tag">${lb.id}</text>`;
-      html += `<text x="${lb.x.toFixed(1)}" y="${(lb.y + 4).toFixed(1)}" text-anchor="middle" font-size="${lb.isSel ? '12.5' : '11.5'}" fill="${lb.color}" class="cad-dim-text">${lb.text}</text>`;
+      html += `<text x="${lb.x.toFixed(1)}" y="${(lb.y + 4).toFixed(1)}" text-anchor="middle" font-size="${lb.isSel ? '12.5' : '11.5'}" fill="${col}" class="cad-dim-text">${wLocked ? '● ' : ''}${lb.text}</text>`;
       html += `</g>`;
     }
   });
@@ -441,6 +432,11 @@ function renderFloorSvg(geo) {
     html += `</g>`;
   }
 
+  // Freestanding Furniture Objects (v1.7.0)
+  if (typeof renderObjectsSvg === 'function') {
+    html += renderObjectsSvg(geo, cam.scale, tx, ty);
+  }
+
   // Live finger-drag cyan dashed direction preview ray from active endpoint
   if (dragDirPreview && isContinuousOpen(geo) && Number.isFinite(dragDirPreview.deg)) {
     const anchorPt = state.extraWallMode && state.extraWallStartPt
@@ -486,6 +482,28 @@ function renderFloorSvg(geo) {
       e.stopPropagation();
       openDiagModal(g.getAttribute('data-diag-id'));
     });
+  });
+
+  svg.querySelectorAll('[data-obj-id]').forEach(g => {
+    if (g.hasAttribute('data-cad-target')) return;
+    g.addEventListener('click', (e) => {
+      if (dragMoved || (Date.now() - lastDirDragEndAt < 240)) return;
+      e.stopPropagation();
+      if (typeof openObjectBar === 'function') openObjectBar(g.getAttribute('data-obj-id'));
+    });
+  });
+  if (typeof bindObjDimBadgeEvents === 'function') bindObjDimBadgeEvents(svg);
+  svg.querySelectorAll('[data-label-wall]').forEach(g => {
+    const wid = g.getAttribute('data-label-wall');
+    const isLocked = g.getAttribute('data-cad-locked') === '1';
+    if (typeof attachLockedGuard === 'function') {
+      attachLockedGuard(g, isLocked, () => {
+        const wObj = state.segments.find(s => s.id === wid) || (state.extraWalls || []).find(w => w.id === wid);
+        if (!wObj) return;
+        const r = g.getBoundingClientRect();
+        openCadInlineInput({ kind: 'wall', wallId: wid, tag: wid, value: wObj.lengthMm, anchorX: r.left + r.width / 2, anchorY: r.top + r.height / 2 }, r.left + r.width / 2, r.top + r.height / 2);
+      }, () => { if (state.wallLocks) { state.wallLocks[wid] = false; saveState(); renderAll(); } });
+    }
   });
 
   svg.querySelectorAll('[data-col-id]').forEach(g => {

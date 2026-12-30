@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasin-measure-v1.6.0-r2';
+const CACHE_NAME = 'hasin-measure-v1.7.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './css/elev_photo.css',
   './css/elev_floating.css',
   './css/viewer_3d.css',
+  './css/stage4.css',
   './js/geometry.js',
   './js/geometry_math.js',
   './js/storage.js',
@@ -26,6 +27,8 @@ const STATIC_ASSETS = [
   './js/ui.js',
   './js/app_gestures.js',
   './js/app_modals.js',
+  './js/objects.js',
+  './js/cad_input.js',
   './js/app.js'
 ];
 

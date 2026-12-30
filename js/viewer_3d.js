@@ -231,6 +231,14 @@ function v3dBuildFaces(geo) {
     faces.push(...v3dMakeBoxFaces(mx, my, 0, 1, 0, 0, 1, c.wMm, c.dMm, wallH, [148, 163, 184], '#CBD5E1', 0.90));
   });
 
+  // Freestanding Furniture (room.objects[])
+  (state.objects || []).forEach(raw => {
+    const o = typeof normalizeObjectItem === 'function' ? normalizeObjectItem(raw) : raw;
+    const mx = o.x + o.w / 2 - cx0;
+    const my = o.y + o.d / 2 - cy0;
+    faces.push(...v3dMakeBoxFaces(mx, my, o.bottom || 0, 1, 0, 0, 1, o.w, o.d, o.h, [45, 212, 191], '#5EEAD4', 0.88));
+  });
+
   return faces;
 }
 
@@ -272,7 +280,7 @@ function render3DScene() {
     const x1 = pt.x * cosY - pt.y * sinY;
     const y1 = pt.x * sinY + pt.y * cosY;
     const y2 = y1 * sinP - z0 * cosP;
-    const depth = y1 * cosP + z0 * sinP + camDist;
+    const depth = -y1 * cosP - z0 * sinP + camDist;
     const persp = camDist / Math.max(200, depth);
     return {
       sx: W / 2 + v3d.panX + x1 * baseScale * persp,
@@ -333,7 +341,7 @@ function bind3DViewerEvents() {
       v3d.lastX = e.clientX;
       v3d.lastY = e.clientY;
       v3d.yaw += dx * 0.008;
-      v3d.pitch = v3dClamp(v3d.pitch + dy * 0.007, 0.17, 1.53);
+      v3d.pitch = v3dClamp(v3d.pitch + dy * 0.007, 12 * Math.PI / 180, 88 * Math.PI / 180);
       render3DScene();
     }
   });

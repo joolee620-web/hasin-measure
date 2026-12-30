@@ -103,6 +103,12 @@ const defaultState = () => ({
   triTurnRight: true,
   showDiagGuide: false,
   showPlanSymbols: true,
+  showDetailDims: true,
+  showWallDims: true,
+  objects: [],
+  objSeq: 1,
+  activeObjId: null,
+  wallLocks: {},
   selectedDoorHinge: 'L',
   selectedDoorSwing: 'in',
   diagChecks: {},
@@ -275,6 +281,14 @@ function saveState() {
       nextDir: state.nextDir,
       nextAngleDeg: state.nextAngleDeg,
       showDiagGuide: state.showDiagGuide,
+      showPlanSymbols: state.showPlanSymbols !== false,
+      showDetailDims: state.showDetailDims !== false,
+      showWallDims: state.showWallDims !== false,
+      elevOriginX: state.elevOriginX || 'L',
+      elevOriginY: state.elevOriginY || 'FL',
+      objects: Array.isArray(state.objects) ? state.objects : [],
+      objSeq: state.objSeq || 1,
+      wallLocks: state.wallLocks && typeof state.wallLocks === 'object' ? state.wallLocks : {},
       diagChecks: state.diagChecks,
       customDiags: state.customDiags,
       customDiagSeq: state.customDiagSeq,
@@ -286,6 +300,7 @@ function saveState() {
       selectedWallId: state.selectedWallId,
       elevSeq: state.elevSeq
     }));
+    if (typeof flushActiveRoomSave === 'function' && typeof sitesStore !== 'undefined' && sitesStore) flushActiveRoomSave();
   } catch (err) {
     // Storage unavailable
   }
@@ -312,6 +327,13 @@ function loadState() {
     state.nextAngleDeg = Number.isFinite(p.nextAngleDeg) ? normDeg(p.nextAngleDeg) : (DIRS[state.nextDir] ? DIRS[state.nextDir].deg : 0);
     state.showDiagGuide = p.showDiagGuide === true;
     state.showPlanSymbols = p.showPlanSymbols !== false;
+    state.showDetailDims = p.showDetailDims !== false;
+    state.showWallDims = p.showWallDims !== false;
+    state.elevOriginX = p.elevOriginX === 'R' ? 'R' : 'L';
+    state.elevOriginY = p.elevOriginY === 'CL' ? 'CL' : 'FL';
+    state.objects = Array.isArray(p.objects) ? p.objects : [];
+    state.objSeq = clampInt(p.objSeq, 1, 99999, 1);
+    state.wallLocks = (p.wallLocks && typeof p.wallLocks === 'object') ? p.wallLocks : {};
     state.diagChecks = (p.diagChecks && typeof p.diagChecks === 'object') ? p.diagChecks : {};
     state.customDiags = Array.isArray(p.customDiags) ? p.customDiags : [];
     state.customDiagSeq = clampInt(p.customDiagSeq, 1, 9999, 1);

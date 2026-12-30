@@ -13,12 +13,13 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="./css/base.css?v=1.6.0">
-  <link rel="stylesheet" href="./css/canvas.css?v=1.6.0">
-  <link rel="stylesheet" href="./css/sheets.css?v=1.6.0">
-  <link rel="stylesheet" href="./css/elev_photo.css?v=1.6.0-r2">
-  <link rel="stylesheet" href="./css/elev_floating.css?v=1.6.0">
-  <link rel="stylesheet" href="./css/viewer_3d.css?v=1.6.0-r2">
+  <link rel="stylesheet" href="./css/base.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/canvas.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/sheets.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/elev_photo.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/elev_floating.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/viewer_3d.css?v=1.7.0">
+  <link rel="stylesheet" href="./css/stage4.css?v=1.7.0">
 </head>
 <body>
   <!-- 100% Full-Screen Breathable CAD Canvas -->
@@ -34,13 +35,16 @@
       <polyline points="6 9 12 15 18 9"/>
     </svg>
   </button>
-  <!-- Plan Elevation Symbol Toggle (v1.3.0) -->
-  <button id="planSymToggleBtn" class="float-pill plan-sym-pill active" type="button" aria-pressed="true" title="평면 입면 기호 표시 전환">기호 ON</button>
-  <!-- Subtle Diagonal Guide Pill (shown only when walls >= 4) -->
-  <button id="diagQuickPill" class="float-pill" type="button" style="display:none;top:max(62px, calc(env(safe-area-inset-top) + 48px));left:max(14px, env(safe-area-inset-left));height:32px;padding:0 11px;font-size:11.5px;border-color:rgba(252,211,77,0.38);color:#FCD34D;" aria-label="대각선 가이드 토글">
-    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FCD34D;"></span>
-    <span id="diagQuickLabel">대각선</span>
-  </button>
+  <!-- Consolidated 표시 Pill Toggle Popover (v1.7.0) -->
+  <button id="displayMenuBtn" class="display-pill-btn" type="button" aria-expanded="false" aria-controls="displayPopover" title="도면 표시 옵션">표시 ▾</button>
+  <div id="displayPopover" class="display-popover" role="region" aria-label="표시 옵션">
+    <div class="display-pop-grid">
+      <button type="button" class="disp-toggle-pill active" data-disp-key="sym" aria-pressed="true"><span class="disp-dot"></span><span>기호</span></button>
+      <button type="button" class="disp-toggle-pill" data-disp-key="diag" aria-pressed="false"><span class="disp-dot"></span><span>대각선</span></button>
+      <button type="button" class="disp-toggle-pill active" data-disp-key="detail" aria-pressed="true"><span class="disp-dot"></span><span>상세 치수</span></button>
+      <button type="button" class="disp-toggle-pill active" data-disp-key="wall" aria-pressed="true"><span class="disp-dot"></span><span>벽 치수</span></button>
+    </div>
+  </div>
   <!-- Top-Center Minimal 평면 | 입면 Mode Toggle -->
   <div id="viewModeToggle" class="view-mode-pill" role="tablist" aria-label="도면 편집 모드">
     <button id="vmPlanBtn" class="vm-btn active" type="button" role="tab" aria-selected="true" title="평면 치수 편집 모드">
@@ -171,7 +175,7 @@
   <div id="deviceSheetBackdrop" class="sheet-backdrop top-anchor top-right" role="dialog" aria-modal="true" aria-label="기기 및 내보내기 메뉴">
     <div class="pop-card" id="deviceSheetCard">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.6.0</span></span>
+        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.7.0</span></span>
         <button id="deviceSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
       <div id="bleHintBar" class="ble-hint-bar">이 브라우저에서는 Web Bluetooth를 사용할 수 없습니다. 실측 입력 시트의 시뮬레이션으로 테스트하세요.</div>
@@ -229,7 +233,7 @@
   <div id="measureSheetBackdrop" class="sheet-backdrop non-blocking" role="dialog" aria-modal="false" aria-label="실측 입력 바">
     <div id="measureSheet" class="slim-dock">
       <!-- Rect Mode 1-row -->
-      <div id="rectDrawerControls" class="slim-rect-row">
+      <div id="rectDrawerControls" class="slim-rect-row has-obj-btn">
         <div class="slim-rect-field active" data-rect-box="W">
           <span class="slim-rect-tag">W</span>
           <input id="rectW" type="number" inputmode="numeric" min="100" max="150000" value="4200" aria-label="가로 W mm">
@@ -244,6 +248,7 @@
         </div>
         <button id="rectApplyBtn" class="slim-btn laser" type="button">적용</button>
         <button id="rectAddColumnBtn" class="slim-btn col-act" type="button">기둥</button>
+        <button id="rectAddObjBtn" class="slim-btn obj-act" type="button">독립 가구</button>
         <button id="rectCollapseBtn" class="slim-btn ghost" type="button" aria-label="바 접기">접기</button>
       </div>
       <!-- Continuous Mode 1-row (Manual tape + BLE auto-fill) -->
@@ -258,6 +263,7 @@
         <button id="addColumnBtn" class="slim-icon-btn" type="button" aria-label="기둥 추가" title="기둥 추가">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+        <button id="addObjectBtn" class="slim-btn obj-act" type="button" aria-label="독립 가구 추가" title="독립 가구 추가">독립 가구</button>
         <button id="contCloseBtn" class="slim-icon-btn" type="button" aria-label="닫기" title="닫기">
           <svg id="contCloseIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 9 18 20 6 20 3 9"/></svg>
         </button>
@@ -353,6 +359,7 @@
             <input id="elLabel" class="text-input" type="text" placeholder="라벨 (선택, 예: 현관문)">
             <button id="elSaveBtn" class="btn-act primary" type="button">추가</button>
             <button id="elCancelEditBtn" class="btn-act" type="button" style="display:none;">취소</button>
+            <button id="elDeleteBtn" class="btn-act" type="button" style="display:none;">삭제</button>
           </div>
           <div id="elevBoundsWarn" class="elev-bounds-warn">요소 범위가 벽 크기(W × H)를 벗어났습니다.</div>
         </div>
@@ -483,24 +490,48 @@
       <button id="v3dPlanBtn" class="v3d-btn" type="button">평면</button>
     </div>
   </div>
-  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.6.0</div>
+  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.7.0</div>
+  <div id="objBottomBar" class="obj-bottom-bar" role="region" aria-label="독립 가구 편집 바">
+    <div class="obj-bar-head">
+      <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+        <span id="objBarTitle" style="font-size:12px;font-weight:700;color:#5EEAD4;font-family:var(--font-mono);">F1</span>
+        <input id="objLabelInput" class="text-input" type="text" placeholder="아일랜드" style="height:30px;font-size:12px;max-width:160px;">
+      </div>
+      <button id="objBarClose" class="slim-icon-btn ghost" type="button" aria-label="닫기" style="width:30px;height:30px;">✕</button>
+    </div>
+    <div class="obj-bar-inputs">
+      <div class="col-mini-field"><label for="objWInput">W</label><input id="objWInput" class="num-input" type="number" inputmode="numeric" value="1200"></div>
+      <div class="col-mini-field"><label for="objDInput">D</label><input id="objDInput" class="num-input" type="number" inputmode="numeric" value="600"></div>
+      <div class="col-mini-field"><label for="objHInput">H</label><input id="objHInput" class="num-input" type="number" inputmode="numeric" value="750"></div>
+      <div class="col-mini-field"><label for="objBottomInput">FL+</label><input id="objBottomInput" class="num-input" type="number" inputmode="numeric" value="0"></div>
+      <button id="objDeleteBtn" class="slim-icon-btn danger" type="button" aria-label="삭제" style="width:36px;height:36px;">삭제</button>
+      <button id="objApplyBtn" class="slim-icon-btn laser" type="button" aria-label="적용" style="width:36px;height:36px;">✓</button>
+    </div>
+  </div>
+  <div id="cadInlineFloat" class="cad-inline-float" role="dialog" aria-label="치수 인라인 입력">
+    <span id="cadInlineTag" class="cad-inline-tag">W1</span>
+    <input id="cadInlineInput" class="cad-inline-input" type="text" inputmode="numeric" aria-label="치수 mm">
+    <button id="cadInlineOkBtn" class="cad-inline-ok" type="button" aria-label="적용 및 잠금">✓</button>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./js/geometry.js?v=1.6.0"></script>
-  <script src="./js/geometry_math.js?v=1.6.0"></script>
-  <script src="./js/storage.js?v=1.6.0"></script>
-  <script src="./js/pbd.js?v=1.6.0"></script>
-  <script src="./js/ble.js?v=1.6.0"></script>
-  <script src="./js/canvas_math.js?v=1.6.0"></script>
-  <script src="./js/canvas_symbols.js?v=1.6.0"></script>
-  <script src="./js/canvas.js?v=1.6.0"></script>
-  <script src="./js/photo_store.js?v=1.6.0"></script>
-  <script src="./js/elevation.js?v=1.6.0"></script>
-  <script src="./js/elev_dims.js?v=1.6.0"></script>
-  <script src="./js/viewer_3d.js?v=1.6.0"></script>
-  <script src="./js/export.js?v=1.6.0"></script>
-  <script src="./js/ui.js?v=1.6.0"></script>
-  <script src="./js/app_gestures.js?v=1.6.0"></script>
-  <script src="./js/app_modals.js?v=1.6.0"></script>
-  <script src="./js/app.js?v=1.6.0"></script>
+  <script src="./js/geometry.js?v=1.7.0"></script>
+  <script src="./js/geometry_math.js?v=1.7.0"></script>
+  <script src="./js/storage.js?v=1.7.0"></script>
+  <script src="./js/pbd.js?v=1.7.0"></script>
+  <script src="./js/ble.js?v=1.7.0"></script>
+  <script src="./js/canvas_math.js?v=1.7.0"></script>
+  <script src="./js/canvas_symbols.js?v=1.7.0"></script>
+  <script src="./js/canvas.js?v=1.7.0"></script>
+  <script src="./js/photo_store.js?v=1.7.0"></script>
+  <script src="./js/elevation.js?v=1.7.0"></script>
+  <script src="./js/elev_dims.js?v=1.7.0"></script>
+  <script src="./js/viewer_3d.js?v=1.7.0"></script>
+  <script src="./js/export.js?v=1.7.0"></script>
+  <script src="./js/ui.js?v=1.7.0"></script>
+  <script src="./js/app_gestures.js?v=1.7.0"></script>
+  <script src="./js/app_modals.js?v=1.7.0"></script>
+  <script src="./js/objects.js?v=1.7.0"></script>
+  <script src="./js/cad_input.js?v=1.7.0"></script>
+  <script src="./js/app.js?v=1.7.0"></script>
 </body>
 </html>

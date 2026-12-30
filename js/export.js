@@ -6,7 +6,7 @@ function buildExportPayload() {
   const geo = computeGeometry();
   return {
     schemaVersion: SCHEMA_VERSION,
-    appVersion: 'v1.6.0',
+    appVersion: 'v1.7.0',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
@@ -31,6 +31,7 @@ function buildExportPayload() {
           };
         })
       : undefined,
+    objects: (state.objects || []).length > 0 ? state.objects : undefined,
     columns: (state.columns || []).length > 0
       ? state.columns.map(c => ({
           id: c.id,

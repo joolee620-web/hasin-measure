@@ -121,7 +121,6 @@ function bindEvents() {
     showToast(state.showDiagGuide ? '대각선 가이드 ON' : '대각선 가이드 OFF');
   };
   $('diagGuideToggleBtn').addEventListener('click', toggleDiagGuide);
-  $('diagQuickPill').addEventListener('click', toggleDiagGuide);
 
   $('diagModalClose').addEventListener('click', closeAllSheets);
   $('diagModal').addEventListener('click', (e) => {
@@ -372,15 +371,8 @@ function bindEvents() {
   if ($('elevDockPhotoBtn')) $('elevDockPhotoBtn').addEventListener('click', () => setElevDrawer('photo'));
   if ($('elevDockAddBtn')) $('elevDockAddBtn').addEventListener('click', () => setElevDrawer('add'));
   if ($('elevDockListBtn')) $('elevDockListBtn').addEventListener('click', () => setElevDrawer('list'));
-  const symToggle = $('planSymToggleBtn');
-  if (symToggle) {
-    symToggle.addEventListener('click', () => {
-      state.showPlanSymbols = state.showPlanSymbols === false;
-      saveState();
-      renderAll();
-      showToast(state.showPlanSymbols ? '평면 기호 표시 ON' : '평면 기호 숨김 OFF');
-    });
-  }
+  if (typeof bindCadInlineAndDisplayEvents === 'function') bindCadInlineAndDisplayEvents();
+  if (typeof bindObjectEvents === 'function') bindObjectEvents();
   document.querySelectorAll('[data-door-hinge]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.selectedDoorHinge = btn.dataset.doorHinge === 'R' ? 'R' : 'L';
@@ -409,6 +401,11 @@ function bindEvents() {
     $('elLabel').value = '';
     renderElevationSheet(computeGeometry());
   });
+  if ($('elDeleteBtn')) {
+    $('elDeleteBtn').addEventListener('click', () => {
+      if (state.editingElevId) deleteElev(state.editingElevId);
+    });
+  }
 
   // Extra Wall Mode & Freestanding Column Helpers
   bindModalAndColumnEvents();

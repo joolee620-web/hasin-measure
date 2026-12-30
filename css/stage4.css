@@ -1,0 +1,274 @@
+/* HASIN Measure v1.7.0 — Display Popover, Freestanding Objects, CAD Inline Input */
+
+/* --- Top-Left Consolidated 표시 Pill + Floating Popover --- */
+.display-pill-btn {
+  position: fixed;
+  z-index: 44;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  /* Positioned next to #roomPillBtn via JS sync or flex anchor */
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 197, 253, 0.30);
+  background: rgba(20, 26, 38, 0.80);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  color: #E2E8F0;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.display-pill-btn.open {
+  border-color: rgba(147, 197, 253, 0.62);
+  background: rgba(30, 58, 95, 0.66);
+  color: #BFDBFE;
+}
+.display-popover {
+  display: none;
+  position: fixed;
+  z-index: 56;
+  top: max(60px, calc(env(safe-area-inset-top) + 46px));
+  left: max(14px, env(safe-area-inset-left));
+  min-width: 196px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 24, 36, 0.92);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  flex-direction: column;
+  gap: 7px;
+}
+.display-popover.open {
+  display: flex;
+}
+.display-pop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.disp-toggle-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(30, 36, 48, 0.85);
+  color: #94A3B8;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.disp-toggle-pill .disp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #475569;
+  flex: 0 0 auto;
+}
+.disp-toggle-pill.active {
+  border-color: rgba(147, 197, 253, 0.56);
+  background: rgba(147, 197, 253, 0.18);
+  color: #BFDBFE;
+}
+.disp-toggle-pill.active .disp-dot {
+  background: #93C5FD;
+}
+.disp-toggle-pill[data-disp-key="diag"].active {
+  border-color: rgba(252, 211, 77, 0.56);
+  background: rgba(252, 211, 77, 0.18);
+  color: #FDE68A;
+}
+.disp-toggle-pill[data-disp-key="diag"].active .disp-dot {
+  background: #FCD34D;
+}
+.disp-toggle-pill[data-disp-key="detail"].active {
+  border-color: rgba(134, 239, 172, 0.54);
+  background: rgba(134, 239, 172, 0.16);
+  color: #86EFAC;
+}
+.disp-toggle-pill[data-disp-key="detail"].active .disp-dot {
+  background: #86EFAC;
+}
+
+@media (max-width: 520px) {
+  .display-pill-btn {
+    top: max(60px, calc(env(safe-area-inset-top) + 46px));
+    height: 34px;
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+  .display-popover {
+    top: max(100px, calc(env(safe-area-inset-top) + 86px));
+  }
+}
+
+/* --- Stage 1 Elevation Polish: 5-col dark frosted pills, larger origin btn, delete btn --- */
+.elev-origin-btn {
+  height: 30px !important;
+  min-width: 36px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+}
+#elevDrawerAdd .type-row.elev-fs-types {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+#elevDrawerAdd .type-row.elev-fs-types .type-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(24, 32, 46, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #CBD5E1;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#elevDrawerAdd .type-row.elev-fs-types .type-btn.active {
+  background: rgba(30, 58, 95, 0.72);
+  color: #F1F5F9;
+}
+.elev-fs-addrow.is-editing {
+  grid-template-columns: 1fr auto auto auto;
+}
+#elDeleteBtn {
+  background: rgba(253, 164, 175, 0.14);
+  border-color: rgba(253, 164, 175, 0.36);
+  color: #FDA4AF;
+}
+
+/* --- CAD-Style Inline Floating Numeric Input --- */
+.cad-inline-float {
+  display: none;
+  position: fixed;
+  z-index: 120;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(147, 197, 253, 0.65);
+  background: rgba(15, 21, 33, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(147, 197, 253, 0.16);
+}
+.cad-inline-float.open {
+  display: inline-flex;
+}
+.cad-inline-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #93C5FD;
+  padding: 0 3px 0 4px;
+  white-space: nowrap;
+}
+.cad-inline-input {
+  width: 96px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 13, 21, 0.92);
+  color: #F8FAFC;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  outline: none;
+}
+.cad-inline-input:focus {
+  border-color: #93C5FD;
+}
+.cad-inline-ok {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(134, 239, 172, 0.55);
+  background: rgba(134, 239, 172, 0.22);
+  color: #86EFAC;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cad-inline-float.is-locked-flash {
+  border-color: #86EFAC;
+}
+
+/* --- Freestanding Object Bottom Bar --- */
+.obj-bottom-bar {
+  display: none;
+  position: fixed;
+  z-index: 48;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: calc(100% - 20px);
+  max-width: 560px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(45, 212, 191, 0.36);
+  background: rgba(18, 24, 36, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  flex-direction: column;
+  gap: 6px;
+}
+.obj-bottom-bar.open {
+  display: flex;
+}
+.obj-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.obj-bar-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+  gap: 5px;
+  align-items: end;
+}
+.slim-btn.obj-act {
+  border-color: rgba(45, 212, 191, 0.42);
+  background: rgba(45, 212, 191, 0.14);
+  color: #5EEAD4;
+}
+.slim-rect-row.has-obj-btn {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto auto auto;
+}
+@media (max-width: 600px) {
+  .slim-rect-row.has-obj-btn {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

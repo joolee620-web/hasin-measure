@@ -166,27 +166,53 @@ function renderElevDimBadgesSvg(wall, wallW, wallH, sx, sy, drawW, drawH, ox, oy
   const isR = state.elevOriginX === 'R';
   const isCL = state.elevOriginY === 'CL';
 
-  const pill = (dimKey, text, px, py) => {
+  const makeSpec = (dimKey, text, px, py) => {
     const locked = n[ELEV_DIM_LOCK_MAP[dimKey]] === true;
-    const isAct = state.activeElevDim && state.activeElevDim.itemId === n.id && state.activeElevDim.dimKey === dimKey;
-    const pw = Math.max(46, text.length * 6.3 + 16);
-    const ph = 18;
-    const fill = locked ? 'rgba(134,239,172,0.18)' : (isAct ? 'rgba(147,197,253,0.28)' : 'rgba(20,26,38,0.88)');
-    const stroke = locked ? '#86EFAC' : (isAct ? '#93C5FD' : 'rgba(147,197,253,0.45)');
-    const color = locked ? '#86EFAC' : '#E2E8F0';
-    return `<g class="elev-dim-badge${locked ? ' locked' : ''}" data-dim-item="${n.id}" data-dim-key="${dimKey}" data-dim-locked="${locked ? '1' : '0'}" style="cursor:pointer;">`
-      + `<rect x="${(px - pw / 2).toFixed(1)}" y="${(py - ph / 2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph}" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 1.8 : 1.1}"/>`
-      + `<text x="${px.toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="9.5" font-weight="700" font-family="monospace">${locked ? '● ' : ''}${escapeHtml(text)}</text>`
-      + `</g>`;
+    const pw = Math.max(58, Math.ceil(text.length * 8.2 + (locked ? 26 : 18)));
+    return { dimKey, text, locked, pw, ph: 19, px, py };
   };
-
-  let out = '<g class="elev-dim-badges">';
   const xMid = isR ? ((ex + ew + ox + drawW) / 2) : ((ox + ex) / 2);
   const yMid = isCL ? ((oy + ey) / 2) : ((ey + eh + oy + drawH) / 2);
-  out += pill('x', `${isR ? 'R' : 'L'} ${fmtNum(dispX)}`, xMid, Math.max(oy + 12, Math.min(oy + drawH - 12, ey + eh / 2)));
-  out += pill('y', `${isCL ? 'CL-' : 'FL+'}${fmtNum(dispY)}`, Math.max(ox + 28, Math.min(ox + drawW - 28, ex + ew / 2)), Math.max(oy + 12, Math.min(oy + drawH - 10, yMid)));
-  out += pill('w', `W ${fmtNum(n.w)}`, ex + ew / 2, Math.max(oy + 10, ey - 12));
-  out += pill('h', `H ${fmtNum(n.h)}`, Math.min(ox + drawW - 24, ex + ew + 28), ey + eh / 2);
+  const specs = [
+    makeSpec('x', `${isR ? 'R' : 'L'} ${fmtNum(dispX)}`, xMid, Math.max(oy + 14, Math.min(oy + drawH - 14, ey + eh / 2))),
+    makeSpec('y', `${isCL ? 'CL-' : 'FL+'}${fmtNum(dispY)}`, ex + ew / 2, Math.max(oy + 14, Math.min(oy + drawH - 12, yMid))),
+    makeSpec('w', `W ${fmtNum(n.w)}`, ex + ew / 2, Math.max(oy - 14, 16)),
+    makeSpec('h', `H ${fmtNum(n.h)}`, ex + ew + (n.lockH ? 68 : 56), ey + eh / 2)
+  ];
+  for (let i = 0; i < specs.length; i++) {
+    specs[i].px = Math.max(specs[i].pw / 2 + 4, Math.min(596 - specs[i].pw / 2, specs[i].px));
+    specs[i].py = Math.max(12, Math.min(266, specs[i].py));
+  }
+  for (let iter = 0; iter < 12; iter++) {
+    let moved = false;
+    for (let i = 0; i < specs.length; i++) {
+      for (let j = i + 1; j < specs.length; j++) {
+        const a = specs[i], b = specs[j];
+        const oxp = (a.pw / 2 + b.pw / 2 + 5) - Math.abs(a.px - b.px);
+        const oyp = (a.ph / 2 + b.ph / 2 + 4) - Math.abs(a.py - b.py);
+        if (oxp > 0 && oyp > 0) {
+          moved = true;
+          const dy = oyp * 0.6;
+          if (a.py <= b.py) { a.py -= dy; b.py += dy; } else { a.py += dy; b.py -= dy; }
+          a.py = Math.max(12, Math.min(266, a.py));
+          b.py = Math.max(12, Math.min(266, b.py));
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  let out = '<g class="elev-dim-badges">';
+  specs.forEach(sp => {
+    const isAct = state.activeElevDim && state.activeElevDim.itemId === n.id && state.activeElevDim.dimKey === sp.dimKey;
+    const fill = sp.locked ? 'rgba(134,239,172,0.18)' : (isAct ? 'rgba(147,197,253,0.28)' : 'rgba(20,26,38,0.90)');
+    const stroke = sp.locked ? '#86EFAC' : (isAct ? '#93C5FD' : 'rgba(147,197,253,0.48)');
+    const color = sp.locked ? '#86EFAC' : '#E2E8F0';
+    out += `<g class="elev-dim-badge${sp.locked ? ' locked' : ''}" data-dim-item="${n.id}" data-dim-key="${sp.dimKey}" data-dim-locked="${sp.locked ? '1' : '0'}" style="cursor:pointer;">`
+      + `<rect x="${(sp.px - sp.pw / 2 - 4).toFixed(1)}" y="${(sp.py - 14).toFixed(1)}" width="${(sp.pw + 8).toFixed(1)}" height="28" fill="transparent"/>`
+      + `<rect x="${(sp.px - sp.pw / 2).toFixed(1)}" y="${(sp.py - sp.ph / 2).toFixed(1)}" width="${sp.pw.toFixed(1)}" height="${sp.ph}" rx="9.5" fill="${fill}" stroke="${stroke}" stroke-width="${isAct ? 1.8 : 1.15}"/>`
+      + `<text x="${sp.px.toFixed(1)}" y="${(sp.py + 3.5).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="9.5" font-weight="700" font-family="monospace">${sp.locked ? '● ' : ''}${escapeHtml(sp.text)}</text>`
+      + `</g>`;
+  });
   out += '</g>';
   return out;
 }
@@ -204,6 +230,24 @@ function handleElevDimBadgeAction(itemId, dimKey, isLocked, isLongPress) {
       saveState();
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(25);
     }
+  }
+  const wall = getSelectedWall();
+  const item = wall && (wall.elevations || []).find(e => e.id === itemId);
+  if (item && typeof openCadInlineInput === 'function') {
+    const wallW = wall.lengthMm || 3600;
+    const wallH = state.ceilingHeightMm || 2400;
+    const meta = getElevDimMeta(dimKey);
+    const badgeEl = document.querySelector(`[data-dim-item="${itemId}"][data-dim-key="${dimKey}"]`);
+    const rect = badgeEl && badgeEl.getBoundingClientRect ? badgeEl.getBoundingClientRect() : { left: 400, top: 200, width: 60, height: 22 };
+    state.editingElevId = itemId;
+    state.activeElevDim = { itemId, dimKey };
+    openCadInlineInput({
+      kind: 'elev', itemId, dimKey, tag: meta.label.split(' ')[0],
+      value: getElevDimDisplayValue(item, dimKey, wallW, wallH),
+      anchorX: rect.left + rect.width / 2, anchorY: rect.top + rect.height / 2
+    }, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    renderElevationSheet(computeGeometry());
+    return;
   }
   openElevDimPopover(itemId, dimKey);
 }
