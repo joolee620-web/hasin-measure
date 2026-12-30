@@ -91,6 +91,30 @@
         <button id="roomSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
 
+      <div class="site-room-box" aria-label="현장 및 공간 관리">
+        <div class="sr-row">
+          <select id="siteSelect" class="sr-select" aria-label="현장 선택"></select>
+          <button id="addSiteBtn" class="sr-mini-btn" type="button" title="현장 추가">+ 현장</button>
+          <button id="renSiteBtn" class="sr-mini-btn" type="button" title="현장 이름 변경">이름</button>
+          <button id="delSiteBtn" class="sr-mini-btn danger" type="button" title="현장 삭제">삭제</button>
+        </div>
+        <div id="roomChipList" class="rm-chip-list"></div>
+        <div class="sr-row">
+          <button id="addRoomBtn" class="sr-mini-btn" type="button" style="flex:1;">+ 공간</button>
+          <button id="dupRoomBtn" class="sr-mini-btn" type="button">복제</button>
+          <button id="delRoomBtn" class="sr-mini-btn danger" type="button">삭제</button>
+        </div>
+        <div class="rm-quick-row">
+          <button type="button" class="rm-quick" data-quick-room="거실">거실</button>
+          <button type="button" class="rm-quick" data-quick-room="안방">안방</button>
+          <button type="button" class="rm-quick" data-quick-room="작은방">작은방</button>
+          <button type="button" class="rm-quick" data-quick-room="주방">주방</button>
+          <button type="button" class="rm-quick" data-quick-room="욕실">욕실</button>
+          <button type="button" class="rm-quick" data-quick-room="현관">현관</button>
+          <button type="button" class="rm-quick" data-quick-room="발코니">발코니</button>
+        </div>
+      </div>
+
       <div class="mode-tabs" role="tablist" aria-label="측정 모드">
         <button id="modeRectBtn" class="mode-tab active" type="button" role="tab">사각형 빠른 모드</button>
         <button id="modeContBtn" class="mode-tab" type="button" role="tab">연속 벽 모드</button>
@@ -154,7 +178,7 @@
   <div id="deviceSheetBackdrop" class="sheet-backdrop top-anchor top-right" role="dialog" aria-modal="true" aria-label="기기 및 내보내기 메뉴">
     <div class="pop-card" id="deviceSheetCard">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.0.2</span></span>
+        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.1.0</span></span>
         <button id="deviceSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
 
@@ -421,12 +445,14 @@
     </div>
   </div>
 
-  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.0.2</div>
+  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.1.0</div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   
   <script src="./js/geometry.js"></script>
+  <script src="./js/geometry_math.js"></script>
+  <script src="./js/storage.js"></script>
   <script src="./js/pbd.js"></script>
   <script src="./js/ble.js"></script>
   <script src="./js/canvas_math.js"></script>

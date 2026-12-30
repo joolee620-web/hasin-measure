@@ -376,6 +376,7 @@ function init() {
   if (!loadState()) {
     rebuildRectSegments(false);
   }
+  if (typeof initSitesStore === 'function') initSitesStore();
   if (!navigator.bluetooth) {
     setBleState('unsupported', '미지원');
     $('bleHintBar').classList.add('show');
@@ -383,7 +384,9 @@ function init() {
   fitCamera(computeGeometry());
   bindCanvasGestures();
   bindEvents();
+  if (typeof bindStorageEvents === 'function') bindStorageEvents();
   renderAll();
+  if (typeof renderSiteRoomUi === 'function') renderSiteRoomUi();
   renderHexLog();
 }
 

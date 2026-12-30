@@ -435,3 +435,77 @@
   color: #93C5FD;
   margin-left: 6px;
 }
+
+/* v1.1.0: Local Site -> Room Manager */
+.site-room-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sr-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sr-select {
+  flex: 1;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-solid);
+  background: rgba(19, 23, 32, 0.55);
+  color: var(--ink);
+  font-size: 12px;
+}
+.sr-mini-btn {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-solid);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.sr-mini-btn.danger {
+  color: var(--danger);
+  border-color: rgba(253, 164, 175, 0.28);
+}
+.rm-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rm-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+}
+.rm-chip.active {
+  background: var(--primary-soft);
+  border-color: rgba(165, 180, 252, 0.42);
+  color: var(--primary);
+  font-weight: 600;
+}
+.rm-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rm-quick {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px dashed rgba(165, 180, 252, 0.26);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+}
