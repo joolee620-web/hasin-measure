@@ -1,17 +1,22 @@
-const CACHE_NAME = 'hasin-measure-v1.0.1';
+const CACHE_NAME = 'hasin-measure-v1.0.2';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './css/app.css',
-  './js/ble.js',
+  './css/base.css',
+  './css/canvas.css',
+  './css/sheets.css',
   './js/geometry.js',
   './js/pbd.js',
+  './js/ble.js',
+  './js/canvas_math.js',
   './js/canvas.js',
   './js/elevation.js',
   './js/export.js',
   './js/ui.js',
+  './js/app_gestures.js',
+  './js/app_modals.js',
   './js/app.js'
 ];
 
@@ -35,7 +40,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation requests
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(req)
@@ -49,7 +53,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
