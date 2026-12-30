@@ -383,7 +383,7 @@
       x: toInt(raw.x, -50000, 150000, 1500),
       y: toInt(raw.y, -50000, 150000, 1500),
       w: toInt(raw.w, 50, 30000, 1200),
-      d: toInt(raw.d, 50, 30000, 600),
+      d: toInt(raw.d, 5, 30000, 600),
       h: toInt(raw.h, 50, 10000, 750),
       bottom: toInt(raw.bottom, 0, 10000, 0),
       rot: toNum(raw.rot, 0),

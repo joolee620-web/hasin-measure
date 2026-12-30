@@ -119,6 +119,7 @@
       return;
     }
     activeTool = tool;
+    if (tool === 'insert' && typeof closeObjectBar === 'function') closeObjectBar();
     if (tool !== 'insert') armedKey = null;
     syncUI();
   }
@@ -274,6 +275,7 @@
     if ($('placeModeCancelBtn')) {
       $('placeModeCancelBtn').addEventListener('click', () => {
         armedKey = null;
+        if (typeof closeObjectBar === 'function') closeObjectBar();
         syncUI();
       });
     }
