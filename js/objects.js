@@ -11,7 +11,7 @@ function normalizeObjectItem(raw, idx = 0) {
     x: clampInt(o.x, -50000, 150000, 1500),
     y: clampInt(o.y, -50000, 150000, 1500),
     w: clampInt(o.w, 50, 30000, 1200),
-    d: clampInt(o.d, 50, 30000, 600),
+    d: clampInt(o.d, 5, 30000, 600),
     h: clampInt(o.h, 50, 10000, 750),
     bottom: clampInt(o.bottom, 0, 10000, 0),
     rot: Number.isFinite(Number(o.rot)) ? Number(o.rot) : 0,
@@ -33,7 +33,7 @@ function addFreestandingObject(custom = {}) {
   if (!Number.isFinite(state.objSeq)) state.objSeq = 1;
   const geo = computeGeometry();
   const w = clampInt(custom.w, 50, 30000, 1200);
-  const d = clampInt(custom.d, 50, 30000, 600);
+  const d = clampInt(custom.d, 5, 30000, 600);
   const h = clampInt(custom.h, 50, 10000, 750);
   const bottom = clampInt(custom.bottom, 0, 10000, 0);
   const hasBounds = geo && geo.bounds && isFinite(geo.bounds.minX);
@@ -175,7 +175,7 @@ function bindObjectEvents() {
       if (!o) return;
       o.label = ($('objLabelInput').value || '').trim() || '아일랜드';
       o.w = clampInt($('objWInput').value, 50, 30000, o.w);
-      o.d = clampInt($('objDInput').value, 50, 30000, o.d);
+      o.d = clampInt($('objDInput').value, 5, 30000, o.d);
       o.h = clampInt($('objHInput').value, 50, 10000, o.h);
       o.bottom = clampInt($('objBottomInput').value, 0, 10000, o.bottom);
       if ($('objMemoInput')) o.memo = $('objMemoInput').value.trim();
