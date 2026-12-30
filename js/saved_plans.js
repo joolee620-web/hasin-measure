@@ -1,4 +1,4 @@
-// HASIN Measure v2.1.5 — Built-in Saved Plans Loader (저장 도면)
+// HASIN Measure v2.1.6 — Built-in Saved Plans Loader (저장 도면)
 // Loads completed multi-room JSON drawings offline from ./data/*.json (precached by sw.js).
 (function (root) {
   'use strict';
@@ -16,9 +16,17 @@
     const rectW = (src.rect && src.rect.W) || raw.rectW || (fallbackPayload && fallbackPayload.rect && fallbackPayload.rect.W) || 4200;
     const rectD = (src.rect && src.rect.D) || raw.rectD || (fallbackPayload && fallbackPayload.rect && fallbackPayload.rect.D) || 3600;
     const ceilingH = src.ceilingHeightMm || raw.ceilingHeightMm || raw.globalH || (fallbackPayload && fallbackPayload.ceilingHeightMm) || 2400;
-    const segs = Array.isArray(src.segments) && src.segments.length
+    let segs = Array.isArray(src.segments) && src.segments.length
       ? src.segments
       : (Array.isArray(raw.segments) && raw.segments.length ? raw.segments : []);
+    if (!isCont && segs.length === 0) {
+      segs = [
+        { id: 'W1', dir: 'R', angleDeg: 0, lengthMm: rectW, rawMm: rectW, elevations: [] },
+        { id: 'W2', dir: 'D', angleDeg: 90, lengthMm: rectD, rawMm: rectD, elevations: [] },
+        { id: 'W3', dir: 'L', angleDeg: 180, lengthMm: rectW, rawMm: rectW, elevations: [] },
+        { id: 'W4', dir: 'U', angleDeg: 270, lengthMm: rectD, rawMm: rectD, elevations: [] }
+      ];
+    }
 
     return {
       schemaVersion: 2,
@@ -104,6 +112,8 @@
       applyRoomSnapshot(rooms[0].snapshot, rooms[0].name);
     }
     if (typeof saveState === 'function') saveState();
+    if (typeof persistSitesStore === 'function') persistSitesStore();
+    if (typeof renderSiteRoomUi === 'function') renderSiteRoomUi();
     if (typeof renderAll === 'function') renderAll();
 
     const backdrop = $('deviceSheetBackdrop');

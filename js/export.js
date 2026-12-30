@@ -7,7 +7,7 @@ function buildExportPayload() {
   return {
     schemaVersion: typeof WORLD_SCHEMA_VERSION !== 'undefined' ? WORLD_SCHEMA_VERSION : SCHEMA_VERSION,
     legacySchemaVersion: SCHEMA_VERSION,
-    appVersion: 'v2.1.5',
+    appVersion: 'v2.1.6',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
