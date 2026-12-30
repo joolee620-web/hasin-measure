@@ -1,0 +1,777 @@
+{
+  "schemaVersion": 2,
+  "legacySchemaVersion": "hasin-measure/v1",
+  "appVersion": "v2.1.1",
+  "app": "HASHIN Measure",
+  "roomName": "L자 거실",
+  "mode": "continuous",
+  "exportedAt": "2026-12-30T17:17:54.121Z",
+  "toleranceMode": "min",
+  "ceilingHeightMm": 2400,
+  "closureErrorMm": 0,
+  "areaSqm": 16.56,
+  "areaPyeong": 5.009,
+  "perimeterM": 18,
+  "vertices": [
+    {
+      "index": 0,
+      "xMm": 0,
+      "yMm": 0
+    },
+    {
+      "index": 1,
+      "xMm": 4800,
+      "yMm": 0
+    },
+    {
+      "index": 2,
+      "xMm": 4800,
+      "yMm": 2400
+    },
+    {
+      "index": 3,
+      "xMm": 2800,
+      "yMm": 2400
+    },
+    {
+      "index": 4,
+      "xMm": 2800,
+      "yMm": 4200
+    },
+    {
+      "index": 5,
+      "xMm": 0,
+      "yMm": 4200
+    },
+    {
+      "index": 6,
+      "xMm": 0,
+      "yMm": 0
+    }
+  ],
+  "extraWalls": null,
+  "siteName": "Round2 L자+다중기둥",
+  "allRooms": [
+    {
+      "id": "rm_myaeekd0_hsql",
+      "name": "L자 거실",
+      "mode": "continuous",
+      "globalH": 2400,
+      "rectW": 0,
+      "rectD": 0,
+      "objects": [
+        {
+          "id": "F1",
+          "type": "freestanding",
+          "label": "소파",
+          "cat": "가구",
+          "itemKey": "sofa",
+          "memo": "",
+          "x": 504,
+          "y": 2494,
+          "w": 2400,
+          "d": 950,
+          "h": 820,
+          "bottom": 0,
+          "rot": 0,
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockD": false,
+          "lockH": false
+        },
+        {
+          "id": "F2",
+          "type": "freestanding",
+          "label": "아일랜드",
+          "cat": "가구",
+          "itemKey": "island",
+          "memo": "",
+          "x": 2612,
+          "y": 642,
+          "w": 1200,
+          "d": 600,
+          "h": 850,
+          "bottom": 0,
+          "rot": 0,
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockD": false,
+          "lockH": false
+        },
+        {
+          "id": "F3",
+          "type": "freestanding",
+          "label": "창문",
+          "cat": "창호",
+          "itemKey": "window",
+          "memo": "",
+          "x": 1384,
+          "y": 0,
+          "w": 1800,
+          "d": 150,
+          "h": 1200,
+          "bottom": 900,
+          "rot": 0,
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockD": false,
+          "lockH": false
+        },
+        {
+          "id": "F4",
+          "type": "freestanding",
+          "label": "콘센트",
+          "cat": "전기",
+          "itemKey": "outlet",
+          "memo": "",
+          "x": 3615,
+          "y": 2360,
+          "w": 120,
+          "d": 50,
+          "h": 70,
+          "bottom": 300,
+          "rot": 180,
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockD": false,
+          "lockH": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "K1",
+          "xMm": 1704,
+          "yMm": 1521,
+          "wMm": 300,
+          "dMm": 300
+        },
+        {
+          "id": "K2",
+          "xMm": 3096,
+          "yMm": 2534,
+          "wMm": 300,
+          "dMm": 300
+        }
+      ],
+      "walls": [],
+      "ceilingHeightMm": 2400,
+      "segments": [
+        {
+          "id": "W1",
+          "dir": "R",
+          "angleDeg": 0,
+          "lengthMm": 4800,
+          "rawMm": 4800,
+          "elevations": [
+            {
+              "id": "E1",
+              "type": "window",
+              "typeLabel": "창문",
+              "label": "메인 창",
+              "x": 1200,
+              "bottom": 900,
+              "w": 2400,
+              "h": 1200,
+              "d": 0,
+              "xMm": 1200,
+              "yMm": 900,
+              "wMm": 2400,
+              "hMm": 1200,
+              "doorHinge": "L",
+              "doorSwing": "in",
+              "lockX": false,
+              "lockY": false,
+              "lockW": false,
+              "lockH": false
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "dir": "D",
+          "angleDeg": 90,
+          "lengthMm": 2400,
+          "rawMm": 2400,
+          "elevations": []
+        },
+        {
+          "id": "W3",
+          "dir": "L",
+          "angleDeg": 180,
+          "lengthMm": 2000,
+          "rawMm": 2000,
+          "elevations": []
+        },
+        {
+          "id": "W4",
+          "dir": "D",
+          "angleDeg": 90,
+          "lengthMm": 1800,
+          "rawMm": 1800,
+          "elevations": []
+        },
+        {
+          "id": "W5",
+          "dir": "L",
+          "angleDeg": 180,
+          "lengthMm": 2800,
+          "rawMm": 2800,
+          "elevations": []
+        },
+        {
+          "id": "W6",
+          "dir": "U",
+          "angleDeg": 270,
+          "lengthMm": 4200,
+          "rawMm": 4200,
+          "elevations": [
+            {
+              "id": "E2",
+              "type": "door",
+              "typeLabel": "문",
+              "label": "출입문",
+              "x": 300,
+              "bottom": 0,
+              "w": 900,
+              "h": 2100,
+              "d": 0,
+              "xMm": 300,
+              "yMm": 0,
+              "wMm": 900,
+              "hMm": 2100,
+              "doorHinge": "L",
+              "doorSwing": "in",
+              "lockX": false,
+              "lockY": false,
+              "lockW": false,
+              "lockH": false
+            },
+            {
+              "id": "E3",
+              "type": "beam",
+              "typeLabel": "보/단차",
+              "label": "천장 보",
+              "x": 0,
+              "bottom": 2100,
+              "w": 4200,
+              "h": 300,
+              "d": 300,
+              "xMm": 0,
+              "yMm": 2100,
+              "wMm": 4200,
+              "hMm": 300,
+              "doorHinge": "L",
+              "doorSwing": "in",
+              "lockX": false,
+              "lockY": false,
+              "lockW": false,
+              "lockH": false
+            }
+          ]
+        }
+      ],
+      "snapshot": {
+        "schemaVersion": 2,
+        "roomName": "L자 거실",
+        "mode": "continuous",
+        "ceilingHeightMm": 2400,
+        "rect": {
+          "W": 4200,
+          "D": 3600
+        },
+        "segments": [
+          {
+            "id": "W1",
+            "dir": "R",
+            "angleDeg": 0,
+            "lengthMm": 4800,
+            "rawMm": 4800,
+            "elevations": [
+              {
+                "id": "E1",
+                "type": "window",
+                "typeLabel": "창문",
+                "label": "메인 창",
+                "x": 1200,
+                "bottom": 900,
+                "w": 2400,
+                "h": 1200,
+                "d": 0,
+                "xMm": 1200,
+                "yMm": 900,
+                "wMm": 2400,
+                "hMm": 1200,
+                "doorHinge": "L",
+                "doorSwing": "in",
+                "lockX": false,
+                "lockY": false,
+                "lockW": false,
+                "lockH": false
+              }
+            ]
+          },
+          {
+            "id": "W2",
+            "dir": "D",
+            "angleDeg": 90,
+            "lengthMm": 2400,
+            "rawMm": 2400,
+            "elevations": []
+          },
+          {
+            "id": "W3",
+            "dir": "L",
+            "angleDeg": 180,
+            "lengthMm": 2000,
+            "rawMm": 2000,
+            "elevations": []
+          },
+          {
+            "id": "W4",
+            "dir": "D",
+            "angleDeg": 90,
+            "lengthMm": 1800,
+            "rawMm": 1800,
+            "elevations": []
+          },
+          {
+            "id": "W5",
+            "dir": "L",
+            "angleDeg": 180,
+            "lengthMm": 2800,
+            "rawMm": 2800,
+            "elevations": []
+          },
+          {
+            "id": "W6",
+            "dir": "U",
+            "angleDeg": 270,
+            "lengthMm": 4200,
+            "rawMm": 4200,
+            "elevations": [
+              {
+                "id": "E2",
+                "type": "door",
+                "typeLabel": "문",
+                "label": "출입문",
+                "x": 300,
+                "bottom": 0,
+                "w": 900,
+                "h": 2100,
+                "d": 0,
+                "xMm": 300,
+                "yMm": 0,
+                "wMm": 900,
+                "hMm": 2100,
+                "doorHinge": "L",
+                "doorSwing": "in",
+                "lockX": false,
+                "lockY": false,
+                "lockW": false,
+                "lockH": false
+              },
+              {
+                "id": "E3",
+                "type": "beam",
+                "typeLabel": "보/단차",
+                "label": "천장 보",
+                "x": 0,
+                "bottom": 2100,
+                "w": 4200,
+                "h": 300,
+                "d": 300,
+                "xMm": 0,
+                "yMm": 2100,
+                "wMm": 4200,
+                "hMm": 300,
+                "doorHinge": "L",
+                "doorSwing": "in",
+                "lockX": false,
+                "lockY": false,
+                "lockW": false,
+                "lockH": false
+              }
+            ]
+          }
+        ],
+        "objects": [
+          {
+            "id": "F1",
+            "type": "freestanding",
+            "label": "소파",
+            "cat": "가구",
+            "itemKey": "sofa",
+            "memo": "",
+            "x": 504,
+            "y": 2494,
+            "w": 2400,
+            "d": 950,
+            "h": 820,
+            "bottom": 0,
+            "rot": 0,
+            "lockX": false,
+            "lockY": false,
+            "lockW": false,
+            "lockD": false,
+            "lockH": false
+          },
+          {
+            "id": "F2",
+            "type": "freestanding",
+            "label": "아일랜드",
+            "cat": "가구",
+            "itemKey": "island",
+            "memo": "",
+            "x": 2612,
+            "y": 642,
+            "w": 1200,
+            "d": 600,
+            "h": 850,
+            "bottom": 0,
+            "rot": 0,
+            "lockX": false,
+            "lockY": false,
+            "lockW": false,
+            "lockD": false,
+            "lockH": false
+          },
+          {
+            "id": "F3",
+            "type": "freestanding",
+            "label": "창문",
+            "cat": "창호",
+            "itemKey": "window",
+            "memo": "",
+            "x": 1384,
+            "y": 0,
+            "w": 1800,
+            "d": 150,
+            "h": 1200,
+            "bottom": 900,
+            "rot": 0,
+            "lockX": false,
+            "lockY": false,
+            "lockW": false,
+            "lockD": false,
+            "lockH": false
+          },
+          {
+            "id": "F4",
+            "type": "freestanding",
+            "label": "콘센트",
+            "cat": "전기",
+            "itemKey": "outlet",
+            "memo": "",
+            "x": 3615,
+            "y": 2360,
+            "w": 120,
+            "d": 50,
+            "h": 70,
+            "bottom": 300,
+            "rot": 180,
+            "lockX": false,
+            "lockY": false,
+            "lockW": false,
+            "lockD": false,
+            "lockH": false
+          }
+        ],
+        "columns": [
+          {
+            "id": "K1",
+            "xMm": 1704,
+            "yMm": 1521,
+            "wMm": 300,
+            "dMm": 300
+          },
+          {
+            "id": "K2",
+            "xMm": 3096,
+            "yMm": 2534,
+            "wMm": 300,
+            "dMm": 300
+          }
+        ],
+        "extraWalls": []
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "F1",
+      "type": "freestanding",
+      "label": "소파",
+      "cat": "가구",
+      "itemKey": "sofa",
+      "memo": "",
+      "x": 504,
+      "y": 2494,
+      "w": 2400,
+      "d": 950,
+      "h": 820,
+      "bottom": 0,
+      "rot": 0,
+      "lockX": false,
+      "lockY": false,
+      "lockW": false,
+      "lockD": false,
+      "lockH": false
+    },
+    {
+      "id": "F2",
+      "type": "freestanding",
+      "label": "아일랜드",
+      "cat": "가구",
+      "itemKey": "island",
+      "memo": "",
+      "x": 2612,
+      "y": 642,
+      "w": 1200,
+      "d": 600,
+      "h": 850,
+      "bottom": 0,
+      "rot": 0,
+      "lockX": false,
+      "lockY": false,
+      "lockW": false,
+      "lockD": false,
+      "lockH": false
+    },
+    {
+      "id": "F3",
+      "type": "freestanding",
+      "label": "창문",
+      "cat": "창호",
+      "itemKey": "window",
+      "memo": "",
+      "x": 1384,
+      "y": 0,
+      "w": 1800,
+      "d": 150,
+      "h": 1200,
+      "bottom": 900,
+      "rot": 0,
+      "lockX": false,
+      "lockY": false,
+      "lockW": false,
+      "lockD": false,
+      "lockH": false
+    },
+    {
+      "id": "F4",
+      "type": "freestanding",
+      "label": "콘센트",
+      "cat": "전기",
+      "itemKey": "outlet",
+      "memo": "",
+      "x": 3615,
+      "y": 2360,
+      "w": 120,
+      "d": 50,
+      "h": 70,
+      "bottom": 300,
+      "rot": 180,
+      "lockX": false,
+      "lockY": false,
+      "lockW": false,
+      "lockD": false,
+      "lockH": false
+    }
+  ],
+  "columns": [
+    {
+      "id": "K1",
+      "xMm": 1704,
+      "yMm": 1521,
+      "wMm": 300,
+      "dMm": 300
+    },
+    {
+      "id": "K2",
+      "xMm": 3096,
+      "yMm": 2534,
+      "wMm": 300,
+      "dMm": 300
+    }
+  ],
+  "diagonals": null,
+  "walls": [
+    {
+      "id": "W1",
+      "direction": "R",
+      "directionSymbol": "→",
+      "angleDeg": 0,
+      "hasPhoto": false,
+      "rawMm": 4800,
+      "lengthMm": 4800,
+      "start": {
+        "xMm": 0,
+        "yMm": 0
+      },
+      "end": {
+        "xMm": 4800,
+        "yMm": 0
+      },
+      "elevations": [
+        {
+          "id": "E1",
+          "type": "window",
+          "typeLabel": "창문",
+          "label": "메인 창",
+          "x": 1200,
+          "bottom": 900,
+          "w": 2400,
+          "h": 1200,
+          "d": 0,
+          "xMm": 1200,
+          "yMm": 900,
+          "wMm": 2400,
+          "hMm": 1200,
+          "doorHinge": "L",
+          "doorSwing": "in",
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockH": false
+        }
+      ]
+    },
+    {
+      "id": "W2",
+      "direction": "D",
+      "directionSymbol": "↓",
+      "angleDeg": 90,
+      "hasPhoto": false,
+      "rawMm": 2400,
+      "lengthMm": 2400,
+      "start": {
+        "xMm": 4800,
+        "yMm": 0
+      },
+      "end": {
+        "xMm": 4800,
+        "yMm": 2400
+      },
+      "elevations": []
+    },
+    {
+      "id": "W3",
+      "direction": "L",
+      "directionSymbol": "←",
+      "angleDeg": 180,
+      "hasPhoto": false,
+      "rawMm": 2000,
+      "lengthMm": 2000,
+      "start": {
+        "xMm": 4800,
+        "yMm": 2400
+      },
+      "end": {
+        "xMm": 2800,
+        "yMm": 2400
+      },
+      "elevations": []
+    },
+    {
+      "id": "W4",
+      "direction": "D",
+      "directionSymbol": "↓",
+      "angleDeg": 90,
+      "hasPhoto": false,
+      "rawMm": 1800,
+      "lengthMm": 1800,
+      "start": {
+        "xMm": 2800,
+        "yMm": 2400
+      },
+      "end": {
+        "xMm": 2800,
+        "yMm": 4200
+      },
+      "elevations": []
+    },
+    {
+      "id": "W5",
+      "direction": "L",
+      "directionSymbol": "←",
+      "angleDeg": 180,
+      "hasPhoto": false,
+      "rawMm": 2800,
+      "lengthMm": 2800,
+      "start": {
+        "xMm": 2800,
+        "yMm": 4200
+      },
+      "end": {
+        "xMm": 0,
+        "yMm": 4200
+      },
+      "elevations": []
+    },
+    {
+      "id": "W6",
+      "direction": "U",
+      "directionSymbol": "↑",
+      "angleDeg": 270,
+      "hasPhoto": false,
+      "rawMm": 4200,
+      "lengthMm": 4200,
+      "start": {
+        "xMm": 0,
+        "yMm": 4200
+      },
+      "end": {
+        "xMm": 0,
+        "yMm": 0
+      },
+      "elevations": [
+        {
+          "id": "E2",
+          "type": "door",
+          "typeLabel": "문",
+          "label": "출입문",
+          "x": 300,
+          "bottom": 0,
+          "w": 900,
+          "h": 2100,
+          "d": 0,
+          "xMm": 300,
+          "yMm": 0,
+          "wMm": 900,
+          "hMm": 2100,
+          "doorHinge": "L",
+          "doorSwing": "in",
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockH": false
+        },
+        {
+          "id": "E3",
+          "type": "beam",
+          "typeLabel": "보/단차",
+          "label": "천장 보",
+          "x": 0,
+          "bottom": 2100,
+          "w": 4200,
+          "h": 300,
+          "d": 300,
+          "xMm": 0,
+          "yMm": 2100,
+          "wMm": 4200,
+          "hMm": 300,
+          "doorHinge": "L",
+          "doorSwing": "in",
+          "lockX": false,
+          "lockY": false,
+          "lockW": false,
+          "lockH": false
+        }
+      ]
+    }
+  ]
+}

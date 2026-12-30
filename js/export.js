@@ -7,7 +7,7 @@ function buildExportPayload() {
   return {
     schemaVersion: typeof WORLD_SCHEMA_VERSION !== 'undefined' ? WORLD_SCHEMA_VERSION : SCHEMA_VERSION,
     legacySchemaVersion: SCHEMA_VERSION,
-    appVersion: 'v2.1.4',
+    appVersion: 'v2.1.5',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
@@ -35,7 +35,7 @@ function buildExportPayload() {
     siteName: (typeof getActiveSite === 'function' && getActiveSite()) ? getActiveSite().name : undefined,
     allRooms: (typeof getActiveSite === 'function' && getActiveSite() && Array.isArray(getActiveSite().rooms)) ? getActiveSite().rooms.map(r => {
       const st = r.snapshot || r.state || r;
-      return { id: r.id, name: r.name, mode: st.mode || 'rect', globalH: st.globalH || 2400, rectW: st.rectW || 0, rectD: st.rectD || 0, objects: st.objects || [], columns: st.columns || [], walls: st.walls || [] };
+      return { id: r.id, name: r.name, mode: st.mode || 'rect', ceilingHeightMm: st.ceilingHeightMm || 2400, globalH: st.ceilingHeightMm || 2400, rect: st.rect || null, rectW: st.rect ? st.rect.W : 0, rectD: st.rect ? st.rect.D : 0, segments: st.segments || [], objects: st.objects || [], columns: st.columns || [], extraWalls: st.extraWalls || [] };
     }) : undefined,
     objects: (state.objects || []).length > 0 ? state.objects : undefined,
     columns: (state.columns || []).length > 0
