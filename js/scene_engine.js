@@ -90,6 +90,7 @@
       engine.activeCam = perspCam;
       return true;
     } catch (err) {
+      console.error('HASIN 3D init error:', err);
       engine.renderer = null;
       return false;
     }
@@ -391,7 +392,7 @@
     if ($('vmElevBtn')) { $('vmElevBtn').classList.remove('active'); $('vmElevBtn').setAttribute('aria-selected', 'false'); }
     if ($('vm3dBtn')) { $('vm3dBtn').classList.add('active'); $('vm3dBtn').setAttribute('aria-selected', 'true'); }
     if (!initThreeIfNeeded()) {
-      showToast('WebGL 3D 엔진을 초기화할 수 없습니다');
+      showToast(typeof THREE === 'undefined' ? '3D 엔진 스크립트(THREE) 로드 실패' : 'WebGL 3D 엔진을 초기화할 수 없습니다');
       return;
     }
     engine.activeView = initialView || '3d';
