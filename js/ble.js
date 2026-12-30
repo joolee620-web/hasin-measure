@@ -119,6 +119,10 @@ function handleBlePacket(event) {
   if (!Number.isFinite(meters) || meters <= 0 || meters > 200) return;
   const mm = Math.round(meters * 1000);
   addHexLog(`파싱: ${meters.toFixed(3)}m → ${mm}mm`, 'info');
+  // v1.5.0: If elevation dimension popover is open, auto-fill, lock & advance!
+  if (typeof handleElevDimBleMeasurement === 'function' && handleElevDimBleMeasurement(mm)) {
+    return;
+  }
   // If wall length edit popover is open, auto-fill & auto-commit immediately!
   if ($('wallLenModal') && $('wallLenModal').classList.contains('open') && state.editingLenWallId) {
     $('wallLenInput').value = String(mm);

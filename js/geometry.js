@@ -79,11 +79,12 @@ function solveTrilateration(a, b, d, prevAngleDeg, turnRight) {
 }
 
 const ELEV_TYPES = {
-  door: { label: '문', stroke: '#FCD34D', fill: 'rgba(245, 158, 11, 0.20)', defX: 300, defY: 0, defW: 900, defH: 2100 },
-  window: { label: '창문', stroke: '#93C5FD', fill: 'rgba(56, 189, 248, 0.20)', defX: 1200, defY: 900, defW: 1200, defH: 1200 },
-  outlet: { label: '콘센트', stroke: '#A78BFA', fill: 'rgba(167, 139, 250, 0.24)', defX: 600, defY: 300, defW: 120, defH: 120 },
-  beam: { label: '보/단차', stroke: '#FDA4AF', fill: 'rgba(248, 113, 113, 0.20)', defX: 0, defY: 2100, defW: 2400, defH: 300 },
-  cabinet: { label: '가구/장', stroke: '#2DD4BF', fill: 'rgba(45, 212, 191, 0.18)', defX: 0, defY: 0, defW: 1800, defH: 2200 }
+  door: { label: '문', stroke: '#FCD34D', fill: 'rgba(245, 158, 11, 0.20)', defX: 300, defY: 0, defW: 900, defH: 2100, defD: 0 },
+  window: { label: '창문', stroke: '#93C5FD', fill: 'rgba(56, 189, 248, 0.20)', defX: 1200, defY: 900, defW: 1200, defH: 1200, defD: 0 },
+  outlet: { label: '콘센트', stroke: '#A78BFA', fill: 'rgba(167, 139, 250, 0.24)', defX: 600, defY: 300, defW: 120, defH: 120, defD: 0 },
+  beam: { label: '보/단차', stroke: '#FDA4AF', fill: 'rgba(248, 113, 113, 0.20)', defX: 0, defY: 2100, defW: 2400, defH: 300, defD: 300 },
+  furniture: { label: '가구/장', stroke: '#2DD4BF', fill: 'rgba(45, 212, 191, 0.18)', defX: 0, defY: 0, defW: 1800, defH: 2200, defD: 500 },
+  cabinet: { label: '가구/장', stroke: '#2DD4BF', fill: 'rgba(45, 212, 191, 0.18)', defX: 0, defY: 0, defW: 1800, defH: 2200, defD: 500 }
 };
 
 // ============================================================
@@ -101,6 +102,9 @@ const defaultState = () => ({
   nextAngleDeg: 0,
   triTurnRight: true,
   showDiagGuide: false,
+  showPlanSymbols: true,
+  selectedDoorHinge: 'L',
+  selectedDoorSwing: 'in',
   diagChecks: {},
   customDiags: [],
   activeDiagId: null,
@@ -129,7 +133,12 @@ const defaultState = () => ({
   selectedWallId: 'W1',
   selectedElevType: 'door',
   editingElevId: null,
-  elevSeq: 1
+  elevSeq: 1,
+  elevOriginX: 'L',
+  elevOriginY: 'FL',
+  elevDrawer: null,
+  elevPureCanvas: false,
+  activeElevDim: null
 });
 
 let state = defaultState();
@@ -302,6 +311,7 @@ function loadState() {
     state.nextDir = ['R', 'D', 'L', 'U', 'A'].includes(p.nextDir) ? p.nextDir : 'R';
     state.nextAngleDeg = Number.isFinite(p.nextAngleDeg) ? normDeg(p.nextAngleDeg) : (DIRS[state.nextDir] ? DIRS[state.nextDir].deg : 0);
     state.showDiagGuide = p.showDiagGuide === true;
+    state.showPlanSymbols = p.showPlanSymbols !== false;
     state.diagChecks = (p.diagChecks && typeof p.diagChecks === 'object') ? p.diagChecks : {};
     state.customDiags = Array.isArray(p.customDiags) ? p.customDiags : [];
     state.customDiagSeq = clampInt(p.customDiagSeq, 1, 9999, 1);
@@ -319,15 +329,27 @@ function loadState() {
         lengthMm: clampInt(s.lengthMm, 1, 150000, 1000),
         customDx: Number.isFinite(s.customDx) ? s.customDx : undefined,
         customDy: Number.isFinite(s.customDy) ? s.customDy : undefined,
-        elevations: Array.isArray(s.elevations) ? s.elevations.map((e, eIdx) => ({
-          id: typeof e.id === 'string' ? e.id : 'E' + (eIdx + 1),
-          type: ELEV_TYPES[e.type] ? e.type : 'door',
-          label: typeof e.label === 'string' ? e.label : '',
-          xMm: clampInt(e.xMm, 0, 150000, 0),
-          yMm: clampInt(e.yMm, 0, 30000, 0),
-          wMm: clampInt(e.wMm, 1, 150000, 600),
-          hMm: clampInt(e.hMm, 1, 30000, 600)
-        })) : []
+        elevations: Array.isArray(s.elevations) ? s.elevations.map((e, eIdx) => (
+          typeof normalizeElevItem === 'function'
+            ? normalizeElevItem(e, eIdx, state.ceilingHeightMm)
+            : {
+                id: typeof e.id === 'string' ? e.id : 'E' + (eIdx + 1),
+                type: e.type === 'cabinet' ? 'furniture' : (ELEV_TYPES[e.type] ? e.type : 'door'),
+                label: typeof e.label === 'string' ? e.label : '',
+                x: clampInt(e.x ?? e.xMm, 0, 150000, 0),
+                bottom: clampInt(e.bottom ?? e.yMm, 0, 30000, 0),
+                w: clampInt(e.w ?? e.wMm, 1, 150000, 600),
+                h: clampInt(e.h ?? e.hMm, 1, 30000, 600),
+                d: clampInt(e.d ?? e.dMm, 0, 30000, 0),
+                xMm: clampInt(e.x ?? e.xMm, 0, 150000, 0),
+                yMm: clampInt(e.bottom ?? e.yMm, 0, 30000, 0),
+                wMm: clampInt(e.w ?? e.wMm, 1, 150000, 600),
+                hMm: clampInt(e.h ?? e.hMm, 1, 30000, 600),
+                doorHinge: e.doorHinge === 'R' ? 'R' : 'L',
+                doorSwing: (e.doorSwing === 'out' || e.doorSwing === 'slide') ? e.doorSwing : 'in',
+                lockX: e.lockX === true, lockY: e.lockY === true, lockW: e.lockW === true, lockH: e.lockH === true
+              }
+        )) : []
       }));
     }
     state.selectedWallId = p.selectedWallId || (state.segments[0] ? state.segments[0].id : null);

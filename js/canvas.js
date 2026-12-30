@@ -6,6 +6,9 @@ function renderAll() {
   if ($('elevBackdrop').classList.contains('open')) {
     renderElevationSheet(geo);
   }
+  if ($('viewer3dOverlay') && $('viewer3dOverlay').classList.contains('open') && typeof render3DScene === 'function') {
+    render3DScene();
+  }
 }
 
 function renderPillsAndSheets(geo) {
@@ -31,13 +34,26 @@ function renderPillsAndSheets(geo) {
   const vmPlan = $('vmPlanBtn');
   const vmElev = $('vmElevBtn');
   const elevHint = $('elevModeHint');
+  const vm3d = $('vm3dBtn');
   if (vmPlan && vmElev) {
     const isElev = state.viewMode === 'elev';
-    vmPlan.classList.toggle('active', !isElev);
+    const is3d = state.viewMode === '3d';
+    vmPlan.classList.toggle('active', !isElev && !is3d);
     vmElev.classList.toggle('active', isElev);
-    vmPlan.setAttribute('aria-selected', String(!isElev));
+    if (vm3d) {
+      vm3d.classList.toggle('active', is3d);
+      vm3d.setAttribute('aria-selected', String(is3d));
+    }
+    vmPlan.setAttribute('aria-selected', String(!isElev && !is3d));
     vmElev.setAttribute('aria-selected', String(isElev));
     if (elevHint) elevHint.classList.toggle('show', isElev);
+  }
+  const symBtn = $('planSymToggleBtn');
+  if (symBtn) {
+    const on = state.showPlanSymbols !== false;
+    symBtn.classList.toggle('active', on);
+    symBtn.setAttribute('aria-pressed', String(on));
+    symBtn.textContent = on ? '기호 ON' : '기호 OFF';
   }
   const closeBtn = $('contCloseBtn');
   if (closeBtn) {
@@ -279,14 +295,19 @@ function renderFloorSvg(geo) {
     html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="transparent" stroke-width="38"/>`;
     html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`;
 
-    // Clean tiny orange dot indicator if wall has elevation items
-    if (w.elevations.length > 0) {
+    // Tiny indicator only when plan symbols are toggled OFF
+    if (w.elevations.length > 0 && state.showPlanSymbols === false) {
       const dotX = mx - nx * 9;
       const dotY = my - ny * 9;
       html += `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.5" fill="#FCD34D" stroke="#131720" stroke-width="1.5"/>`;
     }
     html += `</g>`;
   });
+
+  // Live Elevation -> Plan architectural symbols
+  if (state.showPlanSymbols !== false && typeof renderPlanSymbolsSvg === 'function') {
+    html += renderPlanSymbolsSvg(geo, cam.scale, tx, ty, isCW, centX, centY);
+  }
 
   // Iterative collision avoidance pass in screen px
   for (let iter = 0; iter < 14; iter++) {

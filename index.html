@@ -13,18 +13,18 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="./css/base.css?v=1.2.1">
-  <link rel="stylesheet" href="./css/canvas.css?v=1.2.1">
-  <link rel="stylesheet" href="./css/sheets.css?v=1.2.1">
-  <link rel="stylesheet" href="./css/elev_photo.css?v=1.2.1">
+  <link rel="stylesheet" href="./css/base.css?v=1.6.0">
+  <link rel="stylesheet" href="./css/canvas.css?v=1.6.0">
+  <link rel="stylesheet" href="./css/sheets.css?v=1.6.0">
+  <link rel="stylesheet" href="./css/elev_photo.css?v=1.6.0">
+  <link rel="stylesheet" href="./css/elev_floating.css?v=1.6.0">
+  <link rel="stylesheet" href="./css/viewer_3d.css?v=1.6.0">
 </head>
 <body>
-
   <!-- 100% Full-Screen Breathable CAD Canvas -->
   <div id="canvasStage" class="canvas-stage">
     <svg id="floorSvg" class="cad-svg" role="img" aria-label="실측 평면도 캔버스"></svg>
   </div>
-
   <!-- Top-Left Minimal Floating Pill: Room + Core Area -->
   <button id="roomPillBtn" class="float-pill pill-top-left" type="button" aria-label="공간 정보 및 모드 열기">
     <span id="pillRoomName" class="pill-room-name">거실</span>
@@ -34,13 +34,13 @@
       <polyline points="6 9 12 15 18 9"/>
     </svg>
   </button>
-
+  <!-- Plan Elevation Symbol Toggle (v1.3.0) -->
+  <button id="planSymToggleBtn" class="float-pill plan-sym-pill active" type="button" aria-pressed="true" title="평면 입면 기호 표시 전환">기호 ON</button>
   <!-- Subtle Diagonal Guide Pill (shown only when walls >= 4) -->
   <button id="diagQuickPill" class="float-pill" type="button" style="display:none;top:max(62px, calc(env(safe-area-inset-top) + 48px));left:max(14px, env(safe-area-inset-left));height:32px;padding:0 11px;font-size:11.5px;border-color:rgba(252,211,77,0.38);color:#FCD34D;" aria-label="대각선 가이드 토글">
     <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FCD34D;"></span>
     <span id="diagQuickLabel">대각선</span>
   </button>
-
   <!-- Top-Center Minimal 평면 | 입면 Mode Toggle -->
   <div id="viewModeToggle" class="view-mode-pill" role="tablist" aria-label="도면 편집 모드">
     <button id="vmPlanBtn" class="vm-btn active" type="button" role="tab" aria-selected="true" title="평면 치수 편집 모드">
@@ -51,6 +51,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="9" width="5" height="6" rx="1"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
       <span>입면</span>
     </button>
+    <button id="vm3dBtn" class="vm-btn" type="button" role="tab" aria-selected="false" title="3D 매스 뷰어 (읽기 전용)">
+      <span>3D</span>
+    </button>
   </div>
   <div id="elevModeHint" class="elev-mode-hint">벽 탭 → 입면도 편집</div>
   <div id="extraWallHintPill" class="extra-wall-hint" role="status" aria-live="polite">
@@ -59,7 +62,6 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
-
   <!-- Top-Right Minimal Floating Pill: BLE Dot + Menu -->
   <button id="devicePillBtn" class="float-pill pill-top-right" type="button" aria-label="기기 연결 및 내보내기 메뉴">
     <span id="bleDot" class="ble-dot" aria-hidden="true"></span>
@@ -67,7 +69,6 @@
       <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
     </svg>
   </button>
-
   <!-- Bottom-Center Slim Floating Handle (Collapsed by Default) -->
   <div id="bottomDock" class="bottom-dock">
     <button id="dockUndoBtn" class="dock-mini" type="button" aria-label="실행 취소" style="display:none;">
@@ -83,7 +84,6 @@
     </button>
     <button id="dockClosePolyBtn" class="dock-mini close-act" type="button" aria-label="도형 닫기" style="display:none;">폐합</button>
   </div>
-
   <!-- Sheet 1: Room / Stats / Mode (Anchored Top-Left) -->
   <div id="roomSheetBackdrop" class="sheet-backdrop top-anchor top-left" role="dialog" aria-modal="true" aria-label="공간 및 측정 모드 설정">
     <div class="pop-card" id="roomSheetCard">
@@ -91,7 +91,6 @@
         <span style="font-size:12px;font-weight:800;color:var(--ink-muted);letter-spacing:0.02em;">하신 · HASHIN Measure</span>
         <button id="roomSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
-
       <div class="site-room-box" aria-label="현장 및 공간 관리">
         <div class="sr-row">
           <select id="siteSelect" class="sr-select" aria-label="현장 선택"></select>
@@ -115,12 +114,10 @@
           <button type="button" class="rm-quick" data-quick-room="발코니">발코니</button>
         </div>
       </div>
-
       <div class="mode-tabs" role="tablist" aria-label="측정 모드">
         <button id="modeRectBtn" class="mode-tab active" type="button" role="tab">사각형 빠른 모드</button>
         <button id="modeContBtn" class="mode-tab" type="button" role="tab">연속 벽 모드</button>
       </div>
-
       <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:7px;">
         <div class="field">
           <label for="roomNameInput">공간 이름</label>
@@ -131,7 +128,6 @@
           <input id="globalHInput" class="num-input" type="number" inputmode="numeric" min="500" max="20000" value="2400">
         </div>
       </div>
-
       <div class="field" style="margin-bottom:2px;">
         <label>허용 오차 모드</label>
         <div class="tol-pill" style="width:100%;justify-content:space-between;">
@@ -139,7 +135,6 @@
           <button id="tolPlanBtn" class="tol-btn" type="button" style="flex:1;">평면·견적 (5mm+직각)</button>
         </div>
       </div>
-
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-k">면적</div>
@@ -158,12 +153,10 @@
           <div id="statElev" class="stat-v">0개</div>
         </div>
       </div>
-
       <button id="diagGuideToggleBtn" class="menu-item" type="button">
         <span>대각선 가이드 (삼각 분할)</span>
         <span id="diagGuideBadge" class="menu-badge">OFF</span>
       </button>
-
       <div class="field">
         <label>샘플 프리셋</label>
         <div class="btn-row">
@@ -174,54 +167,44 @@
       </div>
     </div>
   </div>
-
   <!-- Sheet 2: Device / BLE / Export (Anchored Top-Right) -->
   <div id="deviceSheetBackdrop" class="sheet-backdrop top-anchor top-right" role="dialog" aria-modal="true" aria-label="기기 및 내보내기 메뉴">
     <div class="pop-card" id="deviceSheetCard">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.2.1</span></span>
+        <span style="font-size:13px;font-weight:800;">기기 · 내보내기<span class="ver-pill">v1.6.0</span></span>
         <button id="deviceSheetClose" class="btn-act sm" type="button" style="border:none;background:transparent;padding:0 4px;">닫기</button>
       </div>
-
       <div id="bleHintBar" class="ble-hint-bar">이 브라우저에서는 Web Bluetooth를 사용할 수 없습니다. 실측 입력 시트의 시뮬레이션으로 테스트하세요.</div>
-
       <div class="menu-list">
         <button id="bleConnectBtn" class="menu-item" type="button">
           <span>Bosch GLM 50-27 CG</span>
           <span id="bleMenuBadge" class="menu-badge">연결</span>
         </button>
-
         <button id="soundToggleBtn" class="menu-item" type="button">
           <span>측정 알림음 (Beep)</span>
           <span id="soundBadge" class="menu-badge on">ON</span>
         </button>
-
         <button id="fullscreenToggleBtn" class="menu-item" type="button">
           <span id="fullscreenLabel">전체화면 켜기</span>
           <span id="fullscreenBadge" class="menu-badge">OFF</span>
         </button>
-
         <button id="fitViewBtn" class="menu-item" type="button">
           <span>도면 화면 맞춤 (Fit)</span>
           <span class="menu-badge">더블탭</span>
         </button>
-
         <button id="openJsonBtn" class="menu-item" type="button">
           <span>JSON 내보내기</span>
           <span class="menu-badge">v1</span>
         </button>
-
         <button id="exportPngBtn" class="menu-item" type="button">
           <span>PNG 도면 시트 저장</span>
           <span class="menu-badge">PNG</span>
         </button>
-
         <button id="hexLogToggleBtn" class="menu-item" type="button">
           <span>BLE HEX 디버그 로그</span>
           <span id="hexBadge" class="menu-badge">보기</span>
         </button>
       </div>
-
       <div id="hexLogBox" class="hex-log" aria-live="polite">
         <div style="display:flex;justify-content:space-between;color:#94a3b8;margin-bottom:4px;border-bottom:1px solid #1e293b;padding-bottom:3px;">
           <span>HEX LOG</span>
@@ -229,7 +212,6 @@
         </div>
         <div id="hexLogEntries"></div>
       </div>
-
       <div class="field" style="padding-top:4px;border-top:1px solid var(--border-light);">
         <label style="color:var(--ink-muted);">테스트용 빠른 입력 (mm)</label>
         <div class="menu-sim-grid">
@@ -240,11 +222,9 @@
           <button class="menu-sim-chip" type="button" data-sim-mm="4200">4200</button>
         </div>
       </div>
-
       <button id="clearAllBtn" class="btn-act danger sm" type="button">전체 초기화</button>
     </div>
   </div>
-
   <!-- Sheet 3: Ultra-Slim Horizontal Bottom Dock (non-blocking backdrop) -->
   <div id="measureSheetBackdrop" class="sheet-backdrop non-blocking" role="dialog" aria-modal="false" aria-label="실측 입력 바">
     <div id="measureSheet" class="slim-dock">
@@ -266,7 +246,6 @@
         <button id="rectAddColumnBtn" class="slim-btn col-act" type="button">기둥</button>
         <button id="rectCollapseBtn" class="slim-btn ghost" type="button" aria-label="바 접기">접기</button>
       </div>
-
       <!-- Continuous Mode 1-row (Manual tape + BLE auto-fill) -->
       <div id="contDrawerControls" class="slim-row" style="display:none;">
         <input id="measureMmInput" class="num-input" type="number" inputmode="numeric" min="1" max="150000" value="" placeholder="mm" aria-label="수동 또는 측정기 길이 mm">
@@ -294,78 +273,110 @@
       </div>
     </div>
   </div>
-
-  <!-- Sheet 4: Per-Wall Elevation Editor (v1.2.1 Full-screen-grade) -->
+  <!-- Sheet 4: Collapsible Floating Fullscreen Elevation Editor (v1.4.0) -->
   <div id="elevBackdrop" class="sheet-backdrop elev-fs-backdrop" role="dialog" aria-modal="true" aria-labelledby="elevTitle">
-    <div id="elevSheet" class="drawer-sheet elev-fs-sheet">
-      <div id="elevHandleZone" class="sheet-handle-zone elev-fs-handle"><div class="sheet-handle"></div></div>
-      <div class="elev-topbar">
-        <div class="elev-topbar-left">
-          <div class="sheet-title elev-fs-title" id="elevTitle">W1 입면도</div>
-          <span id="elevSpec" class="elev-fs-spec">4,200 × 2,400 mm</span>
-        </div>
-        <div class="elev-topbar-right">
-          <input id="elevWallLenInput" class="num-input elev-len-in" type="number" inputmode="numeric" min="100" max="150000" aria-label="벽 길이 mm">
-          <button id="elevWallLenApply" class="btn-act sm elev-len-btn" type="button">수정</button>
-          <button id="elevCloseBtn" class="ep-btn icon-sq elev-close-x" type="button" aria-label="입면도 닫기" title="닫기">✕</button>
-        </div>
-      </div>
-
+    <div id="elevSheet" class="drawer-sheet elev-fs-sheet elev-v14">
+      <div id="elevHandleZone" style="display:none;"><div class="sheet-handle"></div></div>
       <div id="elevCanvasWrap" class="elev-canvas-wrap elev-fs-canvas">
         <img id="elevPhotoBg" class="elev-photo-bg" alt="">
         <svg id="elevSvg" class="elev-svg" viewBox="0 0 600 280" role="img" aria-label="벽면 입면도"></svg>
       </div>
-
-      <div class="elev-bottom-dock">
-        <div id="elevPhotoStrip" class="elev-photo-strip" aria-label="배경 사진 트레이싱">
-          <input id="elevCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" aria-hidden="true">
-          <input id="elevPhotoInput" type="file" accept="image/*" style="display:none;" aria-hidden="true">
-          <button id="elevPhotoCamBtn" class="ep-btn" type="button" title="후면 카메라로 바로 촬영">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>촬영</span>
-          </button>
-          <button id="elevPhotoPickBtn" class="ep-btn" type="button" title="앨범/파일에서 사진 불러오기">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>앨범</span>
-          </button>
-          <div class="ep-opacity-wrap" title="사진 투명도">
-            <input id="elevPhotoOpacity" type="range" min="10" max="100" value="45" aria-label="사진 투명도" disabled>
-            <span id="elevPhotoOpacityVal" class="ep-pct">45%</span>
+      <div class="elev-float-top">
+        <div class="elev-top-group">
+          <button id="elevCloseBtn" class="ep-btn icon-sq elev-close-x" type="button" aria-label="입면도 닫기" title="닫기">✕</button>
+          <div class="elev-top-spec-wrap">
+            <div class="sheet-title elev-fs-title" id="elevTitle">W1</div>
+            <span id="elevSpec" class="elev-fs-spec">4,200×2,400</span>
           </div>
-          <button id="elevPhotoAdjustBtn" class="ep-btn" type="button" title="드래그로 사진 위치 조정" disabled>조정</button>
-          <button id="elevPhotoZoomOut" class="ep-btn icon-sq" type="button" aria-label="사진 축소" title="축소" disabled>−</button>
-          <button id="elevPhotoZoomIn" class="ep-btn icon-sq" type="button" aria-label="사진 확대" title="확대" disabled>+</button>
-          <button id="elevPhotoFitBtn" class="ep-btn" type="button" title="사진 위치 초기화" disabled>Fit</button>
-          <button id="elevPhotoDelBtn" class="ep-btn danger" type="button" title="배경 사진 삭제" disabled>삭제</button>
         </div>
-
-        <div class="type-row elev-fs-types" role="group" aria-label="입면 요소 유형">
-          <button class="type-btn active" type="button" data-elev-type="door">문</button>
-          <button class="type-btn" type="button" data-elev-type="window">창문</button>
-          <button class="type-btn" type="button" data-elev-type="outlet">콘센트</button>
-          <button class="type-btn" type="button" data-elev-type="beam">보</button>
-          <button class="type-btn" type="button" data-elev-type="cabinet">가구</button>
+        <div class="elev-top-group">
+          <button id="elevOrigXBtn" class="elev-origin-btn" type="button" title="가로 기준점 전환 (좌측 L / 우측 R)">L</button>
+          <button id="elevOrigYBtn" class="elev-origin-btn" type="button" title="세로 기준점 전환 (바닥 FL+ / 천장 CL-)">FL+</button>
+          <button id="elevBleDot" class="elev-ble-dot" type="button" aria-label="BOSCH 레이저 연결" title="BOSCH 레이저 연결"></button>
+          <button id="elevEyeBtn" class="ep-btn icon-sq" type="button" aria-label="UI 숨김" title="UI 숨김/표시">👁</button>
         </div>
-
-        <div class="elev-dims elev-fs-dims">
-          <div class="field"><label for="elX">좌측 x</label><input id="elX" class="num-input" type="number" inputmode="numeric" min="0" value="300"></div>
-          <div class="field"><label for="elY">바닥 y</label><input id="elY" class="num-input" type="number" inputmode="numeric" min="0" value="0"></div>
-          <div class="field"><label for="elW">폭 w</label><input id="elW" class="num-input" type="number" inputmode="numeric" min="1" value="900"></div>
-          <div class="field"><label for="elH">높이 h</label><input id="elH" class="num-input" type="number" inputmode="numeric" min="1" value="2100"></div>
+      </div>
+      <button id="elevPureRestoreBtn" class="ep-btn elev-pure-restore" type="button" aria-label="UI 다시 보기" title="UI 다시 보기">👁 UI</button>
+      <div class="elev-drawer-host">
+        <div id="elevDrawerPhoto" class="elev-drawer-card" aria-label="사진 조정 서랍">
+          <div class="elev-len-edit-row">
+            <span class="el-door-lbl">벽 길이 (mm)</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <input id="elevWallLenInput" class="num-input elev-len-in" type="number" inputmode="numeric" min="100" max="150000" aria-label="벽 길이 mm">
+              <button id="elevWallLenApply" class="btn-act sm elev-len-btn" type="button">수정</button>
+            </div>
+          </div>
+          <div id="elevPhotoStrip" class="elev-photo-strip" aria-label="배경 사진 트레이싱">
+            <input id="elevCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" aria-hidden="true">
+            <input id="elevPhotoInput" type="file" accept="image/*" style="display:none;" aria-hidden="true">
+            <div class="ep-opacity-wrap" title="사진 투명도">
+              <input id="elevPhotoOpacity" type="range" min="10" max="100" value="45" aria-label="사진 투명도" disabled>
+              <span id="elevPhotoOpacityVal" class="ep-pct">45%</span>
+            </div>
+            <button id="elevPhotoAdjustBtn" class="ep-btn" type="button" title="드래그로 사진 위치 조정" disabled>조정</button>
+            <button id="elevPhotoZoomOut" class="ep-btn icon-sq" type="button" aria-label="사진 축소" title="축소" disabled>−</button>
+            <button id="elevPhotoZoomIn" class="ep-btn icon-sq" type="button" aria-label="사진 확대" title="확대" disabled>+</button>
+            <button id="elevPhotoFitBtn" class="ep-btn" type="button" title="사진 위치 초기화" disabled>Fit</button>
+            <button id="elevPhotoDelBtn" class="ep-btn danger" type="button" title="배경 사진 삭제" disabled>삭제</button>
+          </div>
         </div>
-
-        <div class="elev-fs-addrow">
-          <input id="elLabel" class="text-input" type="text" placeholder="라벨 (선택, 예: 현관문)">
-          <button id="elSaveBtn" class="btn-act primary" type="button">추가</button>
-          <button id="elCancelEditBtn" class="btn-act" type="button" style="display:none;">취소</button>
+        <div id="elevDrawerAdd" class="elev-drawer-card" aria-label="요소 추가 서랍">
+          <div class="type-row elev-fs-types" role="group" aria-label="입면 요소 유형">
+            <button class="type-btn active" type="button" data-elev-type="door">문</button>
+            <button class="type-btn" type="button" data-elev-type="window">창문</button>
+            <button class="type-btn" type="button" data-elev-type="outlet">콘센트</button>
+            <button class="type-btn" type="button" data-elev-type="beam">보</button>
+            <button class="type-btn" type="button" data-elev-type="furniture">가구</button>
+          </div>
         </div>
-
-        <div id="elevBoundsWarn" class="elev-bounds-warn">요소 범위가 벽 크기(W × H)를 벗어났습니다.</div>
-        <div id="elevList" class="elev-fs-list"></div>
+        <div id="elevDrawerList" class="elev-drawer-card" aria-label="요소 목록 서랍">
+          <div id="elevList" class="elev-fs-list"></div>
+        </div>
+        <div id="elevDrawerProp" class="elev-drawer-card" aria-label="요소 속성 편집">
+          <div class="elev-dims elev-fs-dims elev-dims-5">
+            <div class="field"><label id="elXLabel" for="elX">좌측 L</label><input id="elX" class="num-input" type="number" inputmode="numeric" min="0" value="300"></div>
+            <div class="field"><label id="elYLabel" for="elY">바닥 FL+</label><input id="elY" class="num-input" type="number" inputmode="numeric" min="0" value="0"></div>
+            <div class="field"><label for="elW">폭 w</label><input id="elW" class="num-input" type="number" inputmode="numeric" min="1" value="900"></div>
+            <div class="field"><label for="elH">높이 h</label><input id="elH" class="num-input" type="number" inputmode="numeric" min="1" value="2100"></div>
+            <div class="field"><label for="elD">깊이 d</label><input id="elD" class="num-input" type="number" inputmode="numeric" min="0" value="0"></div>
+          </div>
+          <div id="elDoorRow" class="el-door-row" role="group" aria-label="문 경첩 및 열림 방향">
+            <span class="el-door-lbl">경첩</span>
+            <button class="ep-btn active" type="button" data-door-hinge="L">L</button>
+            <button class="ep-btn" type="button" data-door-hinge="R">R</button>
+            <span class="el-door-lbl" style="margin-left:6px;">열림</span>
+            <button class="ep-btn active" type="button" data-door-swing="in">안</button>
+            <button class="ep-btn" type="button" data-door-swing="out">밖</button>
+            <button class="ep-btn" type="button" data-door-swing="slide">슬라이딩</button>
+          </div>
+          <div class="elev-fs-addrow">
+            <input id="elLabel" class="text-input" type="text" placeholder="라벨 (선택, 예: 현관문)">
+            <button id="elSaveBtn" class="btn-act primary" type="button">추가</button>
+            <button id="elCancelEditBtn" class="btn-act" type="button" style="display:none;">취소</button>
+          </div>
+          <div id="elevBoundsWarn" class="elev-bounds-warn">요소 범위가 벽 크기(W × H)를 벗어났습니다.</div>
+        </div>
+      </div>
+      <div id="elevDimPopover" class="elev-dim-popover" role="dialog" aria-label="입면 치수 입력">
+        <div class="elev-dim-pop-head">
+          <span id="elevDimTitle" class="elev-dim-pop-title">좌측 L 이격</span>
+          <button id="elevDimCloseBtn" class="ep-btn icon-sq" type="button" aria-label="치수 입력 닫기">✕</button>
+        </div>
+        <div class="elev-dim-pop-row">
+          <input id="elevDimInput" class="num-input elev-dim-in" type="number" inputmode="numeric" min="0" max="150000" aria-label="치수 mm">
+          <button id="elevDimLockBtn" class="ep-btn elev-dim-lock-btn" type="button">잠금</button>
+          <button id="elevDimApplyBtn" class="btn-act primary elev-dim-apply" type="button">적용 + 잠금</button>
+        </div>
+      </div>
+      <div class="elev-float-dock" role="toolbar" aria-label="입면 도구 독">
+        <button id="elevPhotoCamBtn" class="ep-btn" type="button" title="후면 카메라로 바로 촬영">촬영</button>
+        <button id="elevPhotoPickBtn" class="ep-btn" type="button" title="앨범/파일에서 사진 불러오기">앨범</button>
+        <button id="elevDockPhotoBtn" class="ep-btn" type="button" title="사진 투명도·위치 조정">사진</button>
+        <button id="elevDockAddBtn" class="ep-btn" type="button" title="요소 추가">+추가</button>
+        <button id="elevDockListBtn" class="ep-btn" type="button" title="등록된 요소 목록">목록</button>
       </div>
     </div>
   </div>
-
   <!-- Sheet 5: JSON Export Modal -->
   <div id="jsonModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle" style="align-items:center;padding:12px;">
     <div class="pop-card" style="max-width:580px;width:100%;">
@@ -380,7 +391,6 @@
       </div>
     </div>
   </div>
-
   <!-- Sheet 7: Compact Diagonal Check Modal -->
   <div id="diagModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="diagModalTitle" style="align-items:center;padding:12px;">
     <div class="pop-card" style="max-width:340px;width:100%;">
@@ -404,7 +414,6 @@
       </div>
     </div>
   </div>
-
   <!-- v1.0.0: Non-Blocking Slim Column Bottom Bar (pick reference walls by tapping canvas) -->
   <div id="colBottomBar" class="col-bottom-bar" role="region" aria-label="기둥 편집 바">
     <div class="col-bar-top">
@@ -439,14 +448,11 @@
     <select id="colRefWallA" style="display:none;" aria-hidden="true"></select>
     <select id="colRefWallB" style="display:none;" aria-hidden="true"></select>
   </div>
-
   <!-- Non-blocking Warped / Angled Wall Warning Pill -->
   <div id="warpWarnPill" class="warp-warn-pill" role="status" aria-live="polite">
     <span id="warpWarnText">⚠ 벽 틀어짐 감지</span>
   </div>
-
   <!-- Toast -->
-
   <!-- Sheet 8: Minimal Wall Length Edit Popover (평면 모드) -->
   <div id="wallLenModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wallLenTitle" style="align-items:center;padding:12px;">
     <div class="modal-card" style="max-width:340px;">
@@ -467,25 +473,34 @@
       </div>
     </div>
   </div>
-
-  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.2.1</div>
-
+  <div id="viewer3dOverlay" role="dialog" aria-label="3D 매스 뷰어">
+    <canvas id="viewer3dCanvas"></canvas>
+    <div id="v3dInfoPill" class="v3d-top-bar">공간 · 0.00㎡</div>
+    <div class="v3d-hint">드래그: 회전 · 핀치/휠: 확대</div>
+    <div class="v3d-bottom-bar">
+      <button id="v3dFitBtn" class="v3d-btn" type="button">Fit</button>
+      <button id="v3dWallBtn" class="v3d-btn active" type="button">벽 투명</button>
+      <button id="v3dPlanBtn" class="v3d-btn" type="button">평면</button>
+    </div>
+  </div>
+  <div id="appVersionCorner" class="app-ver-corner" aria-hidden="true">v1.6.0</div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  
-  <script src="./js/geometry.js?v=1.2.1"></script>
-  <script src="./js/geometry_math.js?v=1.2.1"></script>
-  <script src="./js/storage.js?v=1.2.1"></script>
-  <script src="./js/pbd.js?v=1.2.1"></script>
-  <script src="./js/ble.js?v=1.2.1"></script>
-  <script src="./js/canvas_math.js?v=1.2.1"></script>
-  <script src="./js/canvas.js?v=1.2.1"></script>
-  <script src="./js/photo_store.js?v=1.2.1"></script>
-  <script src="./js/elevation.js?v=1.2.1"></script>
-  <script src="./js/export.js?v=1.2.1"></script>
-  <script src="./js/ui.js?v=1.2.1"></script>
-  <script src="./js/app_gestures.js?v=1.2.1"></script>
-  <script src="./js/app_modals.js?v=1.2.1"></script>
-  <script src="./js/app.js?v=1.2.1"></script>
+  <script src="./js/geometry.js?v=1.6.0"></script>
+  <script src="./js/geometry_math.js?v=1.6.0"></script>
+  <script src="./js/storage.js?v=1.6.0"></script>
+  <script src="./js/pbd.js?v=1.6.0"></script>
+  <script src="./js/ble.js?v=1.6.0"></script>
+  <script src="./js/canvas_math.js?v=1.6.0"></script>
+  <script src="./js/canvas_symbols.js?v=1.6.0"></script>
+  <script src="./js/canvas.js?v=1.6.0"></script>
+  <script src="./js/photo_store.js?v=1.6.0"></script>
+  <script src="./js/elevation.js?v=1.6.0"></script>
+  <script src="./js/elev_dims.js?v=1.6.0"></script>
+  <script src="./js/viewer_3d.js?v=1.6.0"></script>
+  <script src="./js/export.js?v=1.6.0"></script>
+  <script src="./js/ui.js?v=1.6.0"></script>
+  <script src="./js/app_gestures.js?v=1.6.0"></script>
+  <script src="./js/app_modals.js?v=1.6.0"></script>
+  <script src="./js/app.js?v=1.6.0"></script>
 </body>
 </html>

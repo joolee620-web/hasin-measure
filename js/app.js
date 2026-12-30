@@ -349,6 +349,51 @@ function bindEvents() {
     renderAll();
     showToast(`${wall.id} 길이 ${fmtNum(newLen)}mm 수정`);
   });
+  if ($('elevBleDot')) $('elevBleDot').addEventListener('click', () => { if (typeof connectBoschBle === 'function') connectBoschBle(); });
+  if ($('elevDimCloseBtn')) $('elevDimCloseBtn').addEventListener('click', closeElevDimPopover);
+  if ($('elevDimLockBtn')) $('elevDimLockBtn').addEventListener('click', toggleActiveElevDimLock);
+  if ($('elevDimApplyBtn')) {
+    $('elevDimApplyBtn').addEventListener('click', () => {
+      if (!state.activeElevDim) return;
+      commitElevDimValue(state.activeElevDim.itemId, state.activeElevDim.dimKey, $('elevDimInput').value, true, true);
+    });
+  }
+  if ($('elevDimInput')) {
+    $('elevDimInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.activeElevDim) {
+        commitElevDimValue(state.activeElevDim.itemId, state.activeElevDim.dimKey, $('elevDimInput').value, true, true);
+      }
+    });
+  }
+  if ($('elevOrigXBtn')) $('elevOrigXBtn').addEventListener('click', toggleElevOriginX);
+  if ($('elevOrigYBtn')) $('elevOrigYBtn').addEventListener('click', toggleElevOriginY);
+  if ($('elevEyeBtn')) $('elevEyeBtn').addEventListener('click', toggleElevPureCanvas);
+  if ($('elevPureRestoreBtn')) $('elevPureRestoreBtn').addEventListener('click', toggleElevPureCanvas);
+  if ($('elevDockPhotoBtn')) $('elevDockPhotoBtn').addEventListener('click', () => setElevDrawer('photo'));
+  if ($('elevDockAddBtn')) $('elevDockAddBtn').addEventListener('click', () => setElevDrawer('add'));
+  if ($('elevDockListBtn')) $('elevDockListBtn').addEventListener('click', () => setElevDrawer('list'));
+  const symToggle = $('planSymToggleBtn');
+  if (symToggle) {
+    symToggle.addEventListener('click', () => {
+      state.showPlanSymbols = state.showPlanSymbols === false;
+      saveState();
+      renderAll();
+      showToast(state.showPlanSymbols ? '평면 기호 표시 ON' : '평면 기호 숨김 OFF');
+    });
+  }
+  document.querySelectorAll('[data-door-hinge]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedDoorHinge = btn.dataset.doorHinge === 'R' ? 'R' : 'L';
+      renderElevationSheet(computeGeometry());
+    });
+  });
+  document.querySelectorAll('[data-door-swing]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sw = btn.dataset.doorSwing;
+      state.selectedDoorSwing = (sw === 'out' || sw === 'slide') ? sw : 'in';
+      renderElevationSheet(computeGeometry());
+    });
+  });
   document.querySelectorAll('[data-elev-type]').forEach(btn => {
     btn.addEventListener('click', () => applyElevTypeDefaults(btn.dataset.elevType));
   });
@@ -387,6 +432,7 @@ function init() {
   bindEvents();
   if (typeof bindStorageEvents === 'function') bindStorageEvents();
   if (typeof bindPhotoStripEvents === 'function') bindPhotoStripEvents();
+  if (typeof bind3DViewerEvents === 'function') bind3DViewerEvents();
   renderAll();
   if (typeof renderSiteRoomUi === 'function') renderSiteRoomUi();
   renderHexLog();

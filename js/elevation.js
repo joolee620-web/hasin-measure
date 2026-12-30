@@ -149,12 +149,74 @@ function applyWallLengthEdit(wallId, newMm, sourceLabel = '') {
   return true;
 }
 
+function elevDispX(x, w, wallW) {
+  return state.elevOriginX === 'R' ? Math.max(0, wallW - (x + w)) : x;
+}
+function elevCanonX(dispX, w, wallW) {
+  return state.elevOriginX === 'R' ? Math.max(0, wallW - (dispX + w)) : dispX;
+}
+function elevDispY(bottom, h, wallH) {
+  return state.elevOriginY === 'CL' ? Math.max(0, wallH - (bottom + h)) : bottom;
+}
+function elevCanonY(dispY, h, wallH) {
+  return state.elevOriginY === 'CL' ? Math.max(0, wallH - (dispY + h)) : dispY;
+}
+function setElevDrawer(name) {
+  state.elevDrawer = (state.elevDrawer === name) ? null : name;
+  syncElevDrawerDom();
+}
+function syncElevDrawerDom() {
+  const sheet = $('elevSheet');
+  if (sheet) sheet.classList.toggle('elev-pure-canvas', state.elevPureCanvas === true);
+  const map = {
+    photo: $('elevDrawerPhoto'),
+    add: $('elevDrawerAdd'),
+    list: $('elevDrawerList'),
+    prop: $('elevDrawerProp')
+  };
+  Object.keys(map).forEach(k => {
+    if (map[k]) map[k].classList.toggle('open', state.elevDrawer === k);
+  });
+  const btnMap = {
+    photo: $('elevDockPhotoBtn'),
+    add: $('elevDockAddBtn'),
+    list: $('elevDockListBtn')
+  };
+  Object.keys(btnMap).forEach(k => {
+    if (btnMap[k]) btnMap[k].classList.toggle('active', state.elevDrawer === k);
+  });
+}
+function toggleElevOriginX() {
+  const wall = getSelectedWall();
+  const wallW = wall ? wall.lengthMm : 3600;
+  const wVal = clampInt($('elW').value, 1, 150000, 900);
+  const prevCanonX = elevCanonX(clampInt($('elX').value, 0, 150000, 0), wVal, wallW);
+  state.elevOriginX = state.elevOriginX === 'R' ? 'L' : 'R';
+  $('elX').value = String(Math.round(elevDispX(prevCanonX, wVal, wallW)));
+  renderElevationSheet(computeGeometry());
+}
+function toggleElevOriginY() {
+  const wallH = state.ceilingHeightMm;
+  const hVal = clampInt($('elH').value, 1, 30000, 2100);
+  const prevCanonY = elevCanonY(clampInt($('elY').value, 0, 30000, 0), hVal, wallH);
+  state.elevOriginY = state.elevOriginY === 'CL' ? 'FL' : 'CL';
+  $('elY').value = String(Math.round(elevDispY(prevCanonY, hVal, wallH)));
+  renderElevationSheet(computeGeometry());
+}
+function toggleElevPureCanvas() {
+  state.elevPureCanvas = !state.elevPureCanvas;
+  syncElevDrawerDom();
+}
+
 function openElevationForWall(wallId) {
   if (!state.segments.some(s => s.id === wallId) && !state.extraWalls.some(w => w.id === wallId)) return;
   state.selectedWallId = wallId;
   state.editingElevId = null;
+  state.elevDrawer = null;
+  state.elevPureCanvas = false;
   openSheet('elevBackdrop');
   if (typeof syncElevPhotoLayer === 'function') syncElevPhotoLayer(wallId);
+  syncElevDrawerDom();
   saveState();
   renderAll();
 }
@@ -174,8 +236,22 @@ function renderElevationSheet(geo) {
   const wallH = state.ceilingHeightMm;
   const dirSym = DIRS[wall.direction] ? DIRS[wall.direction].sym : '';
 
-  $('elevTitle').textContent = `${wall.id} (${dirSym}) 입면도`;
-  $('elevSpec').textContent = `${fmtNum(wallW)} × ${fmtNum(wallH)} mm`;
+  $('elevTitle').textContent = `${wall.id} ${dirSym}`;
+  $('elevSpec').textContent = `${fmtNum(wallW)}×${fmtNum(wallH)}`;
+  if ($('elevOrigXBtn')) {
+    const isR = state.elevOriginX === 'R';
+    $('elevOrigXBtn').textContent = isR ? 'R' : 'L';
+    $('elevOrigXBtn').classList.toggle('flipped', isR);
+  }
+  if ($('elevOrigYBtn')) {
+    const isCL = state.elevOriginY === 'CL';
+    $('elevOrigYBtn').textContent = isCL ? 'CL-' : 'FL+';
+    $('elevOrigYBtn').classList.toggle('flipped', isCL);
+  }
+  if ($('elXLabel')) $('elXLabel').textContent = state.elevOriginX === 'R' ? '우측 R' : '좌측 L';
+  if ($('elYLabel')) $('elYLabel').textContent = state.elevOriginY === 'CL' ? '천장 CL-' : '바닥 FL+';
+  if ($('elevBleDot')) $('elevBleDot').classList.toggle('on', Boolean(typeof bleState !== 'undefined' && bleState.connected));
+  syncElevDrawerDom();
   $('elevWallLenInput').value = String(wallW);
 
   document.querySelectorAll('[data-elev-type]').forEach(btn => {
@@ -189,6 +265,13 @@ function renderElevationSheet(geo) {
 
   const isEditing = Boolean(state.editingElevId);
   $('elSaveBtn').textContent = isEditing ? '저장' : '추가';
+  const doorRow = $('elDoorRow');
+  if (doorRow) {
+    const isDoor = normalizeElevType(state.selectedElevType) === 'door';
+    doorRow.style.display = isDoor ? 'flex' : 'none';
+    document.querySelectorAll('[data-door-hinge]').forEach(b => b.classList.toggle('active', b.dataset.doorHinge === (state.selectedDoorHinge === 'R' ? 'R' : 'L')));
+    document.querySelectorAll('[data-door-swing]').forEach(b => b.classList.toggle('active', b.dataset.doorSwing === (state.selectedDoorSwing || 'in')));
+  }
   $('elCancelEditBtn').style.display = isEditing ? 'inline-flex' : 'none';
 
   checkElevBounds(wallW, wallH);
@@ -209,7 +292,7 @@ function renderElevationSheet(geo) {
         <div class="elev-swatch" style="background:${meta.stroke};"></div>
         <div class="elev-item-info">
           <div class="elev-item-title">${escapeHtml(title)}</div>
-          <div class="elev-item-dims">x:${fmtNum(item.xMm)} · y:${fmtNum(item.yMm)} · ${fmtNum(item.wMm)}×${fmtNum(item.hMm)}</div>
+          <div class="elev-item-dims">${state.elevOriginX === 'R' ? 'R' : 'L'}:${fmtNum(elevDispX(item.x ?? item.xMm, item.w ?? item.wMm, wallW))} · ${state.elevOriginY === 'CL' ? 'CL-' : 'FL+'}${fmtNum(elevDispY(item.bottom ?? item.yMm, item.h ?? item.hMm, wallH))} · ${fmtNum(item.wMm)}×${fmtNum(item.hMm)}${(item.d || 0) > 0 ? '×' + fmtNum(item.d) : ''}</div>
         </div>
         <button type="button" class="btn-del-sm" data-elev-del="${item.id}" aria-label="요소 삭제">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -273,24 +356,33 @@ function renderElevationSvg(wall, wallW, wallH) {
     if (ew > 28 && eh > 20) {
       const lbl = item.label || meta.label;
       html += `<text x="${(ex + ew / 2).toFixed(1)}" y="${(ey + eh / 2 - 1).toFixed(1)}" text-anchor="middle" fill="${meta.stroke}" font-size="10.5" font-weight="600">${escapeHtml(lbl.slice(0, 8))}</text>`;
-      html += `<text x="${(ex + ew / 2).toFixed(1)}" y="${(ey + eh / 2 + 11).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="8.5" font-weight="700" font-family="monospace">${fmtNum(item.wMm)}×${fmtNum(item.hMm)}</text>`;
+      const oxLbl = state.elevOriginX === 'R' ? `R ${fmtNum(elevDispX(item.x ?? item.xMm, item.w ?? item.wMm, wallW))}` : `L ${fmtNum(item.x ?? item.xMm)}`;
+      const oyLbl = state.elevOriginY === 'CL' ? `CL-${fmtNum(elevDispY(item.bottom ?? item.yMm, item.h ?? item.hMm, wallH))}` : `FL+${fmtNum(item.bottom ?? item.yMm)}`;
+      html += `<text x="${(ex + ew / 2).toFixed(1)}" y="${(ey + eh / 2 + 10).toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="8.2" font-weight="700" font-family="monospace">${fmtNum(item.wMm)}×${fmtNum(item.hMm)}</text>`;
+      html += `<text x="${(ex + ew / 2).toFixed(1)}" y="${(ey + eh / 2 + 20).toFixed(1)}" text-anchor="middle" fill="#93C5FD" font-size="7.5" font-weight="600" font-family="monospace">${oxLbl} · ${oyLbl}</text>`;
     } else {
       html += `<text x="${(ex + ew / 2).toFixed(1)}" y="${(ey - 5).toFixed(1)}" text-anchor="middle" fill="${meta.stroke}" font-size="9.5" font-weight="600">${escapeHtml(item.label || meta.label)}</text>`;
     }
     html += `</g>`;
   });
 
+  if (typeof renderElevDimBadgesSvg === 'function') {
+    html += renderElevDimBadgesSvg(wall, wallW, wallH, sx, sy, drawW, drawH, ox, oy);
+  }
   svg.innerHTML = html;
   svg.querySelectorAll('[data-elev-svg]').forEach(g => {
     g.addEventListener('click', () => startEditElev(g.getAttribute('data-elev-svg')));
   });
+  if (typeof bindElevDimBadgeEvents === 'function') {
+    bindElevDimBadgeEvents(svg);
+  }
 }
 
 function checkElevBounds(wallW, wallH) {
-  const x = Number($('elX').value) || 0;
-  const y = Number($('elY').value) || 0;
   const w = Number($('elW').value) || 0;
   const h = Number($('elH').value) || 0;
+  const x = elevCanonX(Number($('elX').value) || 0, w, wallW);
+  const y = elevCanonY(Number($('elY').value) || 0, h, wallH);
   $('elevBoundsWarn').classList.toggle('show', x < 0 || y < 0 || (x + w) > wallW || (y + h) > wallH);
 }
 
@@ -298,45 +390,64 @@ function applyElevTypeDefaults(type) {
   const wall = getSelectedWall();
   const wallW = wall ? wall.lengthMm : 3600;
   const wallH = state.ceilingHeightMm;
-  const meta = ELEV_TYPES[type] || ELEV_TYPES.door;
-  state.selectedElevType = type;
+  const normType = typeof normalizeElevType === 'function' ? normalizeElevType(type) : type;
+  const meta = ELEV_TYPES[normType] || ELEV_TYPES.door;
+  state.selectedElevType = normType;
 
   if (!state.editingElevId) {
     let defW = Math.min(meta.defW, wallW);
     let defH = Math.min(meta.defH, wallH);
     let defX = Math.min(meta.defX, Math.max(0, wallW - defW));
     let defY = Math.min(meta.defY, Math.max(0, wallH - defH));
-    if (type === 'beam') {
-      defX = 0; defW = wallW; defY = Math.max(0, wallH - 300); defH = Math.min(300, wallH);
+    let defD = meta.defD || 0;
+    if (normType === 'beam') {
+      defX = 0; defW = wallW; defY = Math.max(0, wallH - 300); defH = Math.min(300, wallH); defD = 300;
+    } else if (normType === 'furniture') {
+      defD = 500;
     }
-    $('elX').value = String(Math.round(defX));
-    $('elY').value = String(Math.round(defY));
+    $('elX').value = String(Math.round(elevDispX(defX, defW, wallW)));
+    $('elY').value = String(Math.round(elevDispY(defY, defH, wallH)));
     $('elW').value = String(Math.round(defW));
     $('elH').value = String(Math.round(defH));
+    if ($('elD')) $('elD').value = String(Math.round(defD));
   }
+  state.elevDrawer = 'prop';
   renderElevationSheet(computeGeometry());
 }
 
 function saveElevItem() {
   const wall = getSelectedWall();
   if (!wall) return;
-  const xMm = clampInt($('elX').value, 0, 150000, 0);
-  const yMm = clampInt($('elY').value, 0, 30000, 0);
+  const wallW = wall.lengthMm || 3600;
+  const wallH = state.ceilingHeightMm || 2400;
   const wMm = clampInt($('elW').value, 1, 150000, 100);
   const hMm = clampInt($('elH').value, 1, 30000, 100);
+  const rawDispX = clampInt($('elX').value, 0, 150000, 0);
+  const rawDispY = clampInt($('elY').value, 0, 30000, 0);
+  const xMm = Math.round(elevCanonX(rawDispX, wMm, wallW));
+  const yMm = Math.round(elevCanonY(rawDispY, hMm, wallH));
+  const dMm = $('elD') ? clampInt($('elD').value, 0, 30000, 0) : 0;
   const label = $('elLabel').value.trim();
-  const type = state.selectedElevType;
+  const type = typeof normalizeElevType === 'function' ? normalizeElevType(state.selectedElevType) : state.selectedElevType;
+  const doorHinge = state.selectedDoorHinge === 'R' ? 'R' : 'L';
+  const doorSwing = (state.selectedDoorSwing === 'out' || state.selectedDoorSwing === 'slide') ? state.selectedDoorSwing : 'in';
 
   if (state.editingElevId) {
-    const t = wall.elevations.find(e => e.id === state.editingElevId);
-    if (t) {
-      t.type = type; t.label = label; t.xMm = xMm; t.yMm = yMm; t.wMm = wMm; t.hMm = hMm;
+    const idx = wall.elevations.findIndex(e => e.id === state.editingElevId);
+    if (idx >= 0) {
+      const prev = wall.elevations[idx];
+      wall.elevations[idx] = normalizeElevItem({
+        ...prev, id: prev.id, type, label, x: xMm, bottom: yMm, w: wMm, h: hMm, d: dMm, doorHinge, doorSwing
+      }, idx, state.ceilingHeightMm);
       showToast('입면 요소 수정됨');
     }
     state.editingElevId = null;
   } else {
-    wall.elevations.push({ id: 'E' + (state.elevSeq++), type, label, xMm, yMm, wMm, hMm });
-    showToast(`${wall.id} · ${ELEV_TYPES[type].label} 추가됨`);
+    const created = normalizeElevItem({
+      id: 'E' + (state.elevSeq++), type, label, x: xMm, bottom: yMm, w: wMm, h: hMm, d: dMm, doorHinge, doorSwing
+    }, wall.elevations.length, state.ceilingHeightMm);
+    wall.elevations.push(created);
+    showToast(`${wall.id} · ${(ELEV_TYPES[type] || ELEV_TYPES.door).label} 추가됨`);
   }
 
   $('elLabel').value = '';
@@ -350,13 +461,20 @@ function startEditElev(elevId) {
   if (!wall) return;
   const item = wall.elevations.find(e => e.id === elevId);
   if (!item) return;
-  state.editingElevId = item.id;
-  state.selectedElevType = item.type;
-  $('elX').value = String(item.xMm);
-  $('elY').value = String(item.yMm);
-  $('elW').value = String(item.wMm);
-  $('elH').value = String(item.hMm);
-  $('elLabel').value = item.label || '';
+  const norm = normalizeElevItem(item, 0, state.ceilingHeightMm);
+  state.editingElevId = norm.id;
+  state.selectedElevType = norm.type;
+  state.selectedDoorHinge = norm.doorHinge;
+  state.selectedDoorSwing = norm.doorSwing;
+  const wallW = wall.lengthMm || 3600;
+  const wallH = state.ceilingHeightMm || 2400;
+  $('elX').value = String(Math.round(elevDispX(norm.x, norm.w, wallW)));
+  $('elY').value = String(Math.round(elevDispY(norm.bottom, norm.h, wallH)));
+  $('elW').value = String(norm.w);
+  $('elH').value = String(norm.h);
+  if ($('elD')) $('elD').value = String(norm.d);
+  $('elLabel').value = norm.label || '';
+  state.elevDrawer = 'prop';
   renderElevationSheet(computeGeometry());
 }
 

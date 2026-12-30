@@ -54,8 +54,17 @@ function bindModalAndColumnEvents() {
     saveState();
     renderAll();
   };
-  if ($('vmPlanBtn')) $('vmPlanBtn').addEventListener('click', () => setViewMode('plan'));
-  if ($('vmElevBtn')) $('vmElevBtn').addEventListener('click', () => setViewMode('elev'));
+  if ($('vmPlanBtn')) $('vmPlanBtn').addEventListener('click', () => {
+    if (typeof close3DViewer === 'function' && state.viewMode === '3d') { close3DViewer('plan'); return; }
+    setViewMode('plan');
+  });
+  if ($('vmElevBtn')) $('vmElevBtn').addEventListener('click', () => {
+    if (typeof close3DViewer === 'function' && state.viewMode === '3d') close3DViewer('elev');
+    setViewMode('elev');
+  });
+  if ($('vm3dBtn')) $('vm3dBtn').addEventListener('click', () => {
+    if (typeof open3DViewer === 'function') open3DViewer();
+  });
 
   // Wall length edit popover events
   if ($('wallLenClose')) $('wallLenClose').addEventListener('click', closeAllSheets);

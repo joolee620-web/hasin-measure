@@ -6,7 +6,7 @@ function buildExportPayload() {
   const geo = computeGeometry();
   return {
     schemaVersion: SCHEMA_VERSION,
-    appVersion: 'v1.2.1',
+    appVersion: 'v1.6.0',
     app: 'HASHIN Measure',
     roomName: state.roomName || '공간',
     mode: state.mode,
@@ -60,16 +60,30 @@ function buildExportPayload() {
       lengthMm: w.lengthMm,
       start: w.start,
       end: w.end,
-      elevations: w.elevations.map(e => ({
-        id: e.id,
-        type: e.type,
-        typeLabel: (ELEV_TYPES[e.type] || ELEV_TYPES.door).label,
-        label: e.label || '',
-        xMm: e.xMm,
-        yMm: e.yMm,
-        wMm: e.wMm,
-        hMm: e.hMm
-      }))
+      elevations: w.elevations.map((e, eIdx) => {
+        const n = typeof normalizeElevItem === 'function' ? normalizeElevItem(e, eIdx, state.ceilingHeightMm) : e;
+        return {
+          id: n.id,
+          type: n.type,
+          typeLabel: (ELEV_TYPES[n.type] || ELEV_TYPES.door).label,
+          label: n.label || '',
+          x: n.x ?? n.xMm,
+          bottom: n.bottom ?? n.yMm,
+          w: n.w ?? n.wMm,
+          h: n.h ?? n.hMm,
+          d: n.d ?? n.dMm ?? 0,
+          xMm: n.xMm,
+          yMm: n.yMm,
+          wMm: n.wMm,
+          hMm: n.hMm,
+          doorHinge: n.doorHinge || 'L',
+          doorSwing: n.doorSwing || 'in',
+          lockX: n.lockX === true,
+          lockY: n.lockY === true,
+          lockW: n.lockW === true,
+          lockH: n.lockH === true
+        };
+      })
     }))
   };
 }

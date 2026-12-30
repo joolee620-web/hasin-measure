@@ -253,3 +253,43 @@
 .elev-canvas-wrap.photo-adjust-on .elev-svg {
   pointer-events: none;
 }
+
+/* v1.3.0: Plan symbol toggle + 5-col dims + door hinge/swing row */
+.plan-sym-pill {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(168px, calc(env(safe-area-inset-left) + 154px));
+  height: 36px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #CBD5E1;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(30, 36, 50, 0.68);
+  z-index: 25;
+}
+.plan-sym-pill.active {
+  color: #93C5FD;
+  border-color: rgba(147, 197, 253, 0.44);
+  background: rgba(30, 58, 95, 0.52);
+}
+.elev-dims-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.el-door-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.035);
+}
+.el-door-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+  margin-right: 2px;
+}
