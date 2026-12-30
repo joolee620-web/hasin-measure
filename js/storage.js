@@ -33,17 +33,21 @@ function captureRoomSnapshot() {
     showPlanSymbols: state.showPlanSymbols !== false,
     showDetailDims: state.showDetailDims !== false,
     showWallDims: state.showWallDims !== false,
+    showRgbAxes: state.showRgbAxes !== false,
     elevOriginX: state.elevOriginX || 'L',
     elevOriginY: state.elevOriginY || 'FL',
     segments: state.segments || [],
     elevSeq: state.elevSeq || 1,
+    originMode: state.originMode || 'minXY',
+    activeView: state.activeView || 'top',
     forceOpen: Boolean(state.forceOpen)
   }));
 }
 
 function applyRoomSnapshot(snap, roomNameOverride) {
   const baseState = defaultState();
-  const s = snap && typeof snap === 'object' ? snap : {};
+  const rawSnap = snap && typeof snap === 'object' ? snap : {};
+  const s = typeof ensureWorldSchema === 'function' ? ensureWorldSchema(rawSnap) : rawSnap;
   state = Object.assign(baseState, {
     roomName: roomNameOverride || s.roomName || '거실',
     mode: s.mode === 'continuous' ? 'continuous' : 'rect',
@@ -67,11 +71,14 @@ function applyRoomSnapshot(snap, roomNameOverride) {
     showPlanSymbols: s.showPlanSymbols !== false,
     showDetailDims: s.showDetailDims !== false,
     showWallDims: s.showWallDims !== false,
+    showRgbAxes: s.showRgbAxes !== false,
     elevOriginX: s.elevOriginX === 'R' ? 'R' : 'L',
     elevOriginY: s.elevOriginY === 'CL' ? 'CL' : 'FL',
     activeObjId: null,
     segments: Array.isArray(s.segments) ? s.segments : baseState.segments,
     elevSeq: clampInt(s.elevSeq, 1, 99999, 1),
+    originMode: s.originMode || 'minXY',
+    activeView: s.activeView || 'top',
     forceOpen: Boolean(s.forceOpen),
     selectedWallId: null,
     editingElevId: null,

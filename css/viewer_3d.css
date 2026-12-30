@@ -82,7 +82,7 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(114px + env(safe-area-inset-bottom, 0px));
   z-index: 63;
   font-size: 10.5px;
   color: rgba(182, 194, 214, 0.72);
@@ -94,4 +94,44 @@
     padding: 0 8px;
     font-size: 11.5px;
   }
+}
+
+.v3d-cam-strip {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 64;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 20, 30, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+}
+.v3d-cam-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #CBD5E1;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.v3d-cam-btn.active {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(59, 130, 246, 0.24);
+  color: #E0F2FE;
 }

@@ -105,6 +105,7 @@ const defaultState = () => ({
   showPlanSymbols: true,
   showDetailDims: true,
   showWallDims: true,
+  showRgbAxes: true,
   objects: [],
   objSeq: 1,
   activeObjId: null,
@@ -284,6 +285,7 @@ function saveState() {
       showPlanSymbols: state.showPlanSymbols !== false,
       showDetailDims: state.showDetailDims !== false,
       showWallDims: state.showWallDims !== false,
+      showRgbAxes: state.showRgbAxes !== false,
       elevOriginX: state.elevOriginX || 'L',
       elevOriginY: state.elevOriginY || 'FL',
       objects: Array.isArray(state.objects) ? state.objects : [],
@@ -329,6 +331,7 @@ function loadState() {
     state.showPlanSymbols = p.showPlanSymbols !== false;
     state.showDetailDims = p.showDetailDims !== false;
     state.showWallDims = p.showWallDims !== false;
+    state.showRgbAxes = p.showRgbAxes !== false;
     state.elevOriginX = p.elevOriginX === 'R' ? 'R' : 'L';
     state.elevOriginY = p.elevOriginY === 'CL' ? 'CL' : 'FL';
     state.objects = Array.isArray(p.objects) ? p.objects : [];
