@@ -9,7 +9,7 @@ function closeAllSheets() {
   $('elevBackdrop').classList.remove('open');
   $('jsonModal').classList.remove('open');
   $('diagModal').classList.remove('open');
-  $('colModal').classList.remove('open');
+  if ($('colModal')) $('colModal').classList.remove('open');
   if ($('wallLenModal')) $('wallLenModal').classList.remove('open');
   if ($('colBottomBar')) $('colBottomBar').classList.remove('open');
   state.colPickTarget = null;

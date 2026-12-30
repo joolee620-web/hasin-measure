@@ -561,7 +561,7 @@ function bindEvents() {
     const geo = computeGeometry();
     const walls = geo.walls || [];
     state.activeColId = colId;
-    $('colModalTitle').textContent = `${col.id} 기둥`;
+    if ($('colBarTitle')) $('colBarTitle').textContent = `${col.id}`;
     $('colWInput').value = String(col.wMm);
     $('colDInput').value = String(col.dMm);
     const selA = $('colRefWallA');
