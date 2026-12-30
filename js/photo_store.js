@@ -216,6 +216,8 @@ async function syncElevPhotoLayer(wallId) {
 }
 
 function bindPhotoStripEvents() {
+  const camBtn = $('elevPhotoCamBtn');
+  const camInput = $('elevCameraInput');
   const pickBtn = $('elevPhotoPickBtn');
   const input = $('elevPhotoInput');
   const slider = $('elevPhotoOpacity');
@@ -226,26 +228,39 @@ function bindPhotoStripEvents() {
   const delBtn = $('elevPhotoDelBtn');
   const wrap = $('elevCanvasWrap');
 
+  const handlePhotoFile = async (file) => {
+    const wall = typeof getSelectedWall === 'function' ? getSelectedWall() : null;
+    if (!file || !wall) return;
+    try {
+      const dataUrl = await compressImageFile(file);
+      const rec = await saveWallPhoto(wall.id, {
+        dataUrl, opacity: 0.45, scale: 1, offsetX: 0, offsetY: 0
+      });
+      photoAdjustMode = false;
+      applyPhotoDomTransform(rec);
+      showToast(`${wall.id} 배경 사진 적용됨`);
+    } catch (err) {
+      showToast('사진을 불러오지 못했습니다');
+    }
+  };
+
+  if (camBtn && camInput) {
+    camBtn.addEventListener('click', () => {
+      camInput.value = '';
+      camInput.click();
+    });
+    camInput.addEventListener('change', () => {
+      handlePhotoFile(camInput.files && camInput.files[0]);
+    });
+  }
+
   if (pickBtn && input) {
     pickBtn.addEventListener('click', () => {
       input.value = '';
       input.click();
     });
-    input.addEventListener('change', async () => {
-      const file = input.files && input.files[0];
-      const wall = typeof getSelectedWall === 'function' ? getSelectedWall() : null;
-      if (!file || !wall) return;
-      try {
-        const dataUrl = await compressImageFile(file);
-        const rec = await saveWallPhoto(wall.id, {
-          dataUrl, opacity: 0.45, scale: 1, offsetX: 0, offsetY: 0
-        });
-        photoAdjustMode = false;
-        applyPhotoDomTransform(rec);
-        showToast(`${wall.id} 배경 사진 적용됨`);
-      } catch (err) {
-        showToast('사진을 불러오지 못했습니다');
-      }
+    input.addEventListener('change', () => {
+      handlePhotoFile(input.files && input.files[0]);
     });
   }
 
