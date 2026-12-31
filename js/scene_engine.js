@@ -216,7 +216,7 @@
   function drawFrame() {
     if (!engine.renderer || !engine.scene || !engine.activeCam) return;
     engine.renderer.render(engine.scene, engine.activeCam);
-    if (root.HasinSceneInteract) root.HasinSceneInteract.syncOverlays();
+    if (root.HasinSceneInteract) root.HasinSceneInteract.syncOverlays(); if (root.HasinDraft3D && root.HasinDraft3D.resetMode) root.HasinDraft3D.resetMode();
   }
 
   function rebuildScene() {
@@ -403,7 +403,7 @@
   function close3DViewer(returnMode) {
     const ov = $('viewer3dOverlay');
     if (ov) ov.classList.remove('open');
-    if (root.HasinSceneInteract) root.HasinSceneInteract.syncOverlays();
+    if (root.HasinSceneInteract) root.HasinSceneInteract.syncOverlays(); if (root.HasinDraft3D && root.HasinDraft3D.resetMode) root.HasinDraft3D.resetMode();
     stopAnim();
     if ($('vm3dBtn')) { $('vm3dBtn').classList.remove('active'); $('vm3dBtn').setAttribute('aria-selected', 'false'); }
     if (returnMode !== 'elev' && $('vmPlanBtn')) {

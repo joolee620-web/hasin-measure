@@ -90,9 +90,14 @@
     st.id = 'zoneViewStyles';
     st.textContent = `
       .zone-chip-bar {
-        position: absolute; top: 54px; left: 10px; right: 10px; z-index: 22;
+        position: absolute; top: 62px; left: 104px; right: 12px; z-index: 22;
         display: flex; align-items: center; gap: 6px; overflow-x: auto;
         scrollbar-width: none; pointer-events: auto; padding: 2px 0;
+      }
+      @media (max-width: 600px) {
+        .zone-chip-bar {
+          top: 108px; left: 10px; right: 10px;
+        }
       }
       .zone-chip-bar::-webkit-scrollbar { display: none; }
       .zone-chip {

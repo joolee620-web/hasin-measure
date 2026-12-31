@@ -38,7 +38,16 @@
       worldOriginMm: (src.worldOriginMm || raw.worldOriginMm || { x: 0, y: 0 }),
       zoneIds: Array.isArray(src.zoneIds) ? src.zoneIds.slice() : (Array.isArray(raw.zoneIds) ? raw.zoneIds.slice() : [raw.name || src.roomName || '공간']),
       segments: JSON.parse(JSON.stringify(segs)),
-      objects: JSON.parse(JSON.stringify(Array.isArray(src.objects) ? src.objects : (Array.isArray(raw.objects) ? raw.objects : []))),
+      objects: (function (list) {
+        const seen = new Set();
+        return list.filter(o => {
+          if (!o || typeof o !== 'object') return false;
+          const k = `${o.id || ''}|${o.label || ''}|${o.x}|${o.y}|${o.w}|${o.d}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      })(JSON.parse(JSON.stringify(Array.isArray(src.objects) ? src.objects : (Array.isArray(raw.objects) ? raw.objects : [])))),
       columns: JSON.parse(JSON.stringify(Array.isArray(src.columns) ? src.columns : (Array.isArray(raw.columns) ? raw.columns : []))),
       extraWalls: JSON.parse(JSON.stringify(Array.isArray(src.extraWalls) ? src.extraWalls : [])),
       customDiags: JSON.parse(JSON.stringify(Array.isArray(src.customDiags) ? src.customDiags : [])),

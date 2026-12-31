@@ -4,23 +4,23 @@
   'use strict';
 
   const MAT_COLORS = {
-    floor: 0x161d29,
-    wall: 0x334155,
+    floor: 0x111722,
+    wall: 0x1e293b,
     wallEdge: 0x94a3b8,
-    extraWall: 0x6d28d9,
-    extraWallEdge: 0xc4b5fd,
-    column: 0x94a3b8,
+    extraWall: 0x334155,
+    extraWallEdge: 0xcbd5e1,
+    column: 0x475569,
     columnEdge: 0xe2e8f0,
-    door: 0xf59e0b,
-    doorEdge: 0xfcd34d,
-    window: 0x38bdf8,
-    windowEdge: 0x93c5fd,
-    outlet: 0xa78bfa,
-    outletEdge: 0xc4b5fd,
-    beam: 0xfb7185,
-    beamEdge: 0xfda4af,
-    furniture: 0x14b8a6,
-    furnitureEdge: 0x5eead4,
+    door: 0x64748b,
+    doorEdge: 0xf1f5f9,
+    window: 0x334155,
+    windowEdge: 0xcbd5e1,
+    outlet: 0x94a3b8,
+    outletEdge: 0xf8fafc,
+    beam: 0x334155,
+    beamEdge: 0xe2e8f0,
+    furniture: 0x475569,
+    furnitureEdge: 0xe2e8f0,
     axisX: 0xf87171,
     axisY: 0x4ade80,
     axisZ: 0x60a5fa
@@ -222,10 +222,10 @@
   }
 
   function styleForElevType(type) {
-    if (type === 'window') return { color: MAT_COLORS.window, edge: MAT_COLORS.windowEdge, opacity: 0.46 };
+    if (type === 'window') return { color: MAT_COLORS.window, edge: MAT_COLORS.windowEdge, opacity: 0.42 };
     if (type === 'outlet') return { color: MAT_COLORS.outlet, edge: MAT_COLORS.outletEdge, opacity: 0.94 };
     if (type === 'beam') return { color: MAT_COLORS.beam, edge: MAT_COLORS.beamEdge, opacity: 0.62 };
-    if (type === 'furniture' || type === 'cabinet') return { color: MAT_COLORS.furniture, edge: MAT_COLORS.furnitureEdge, opacity: 0.84 };
+    if (type === 'furniture' || type === 'cabinet') return { color: MAT_COLORS.furniture, edge: MAT_COLORS.furnitureEdge, opacity: 0.78 };
     return { color: MAT_COLORS.door, edge: MAT_COLORS.doorEdge, opacity: 0.84 }; // door
   }
 
@@ -318,11 +318,23 @@
       ));
     });
 
-    // 6. Freestanding objects (objects[]) strictly from HasinWorld.objectToWorldBox()
+    // 6. Freestanding objects (objects[]) clamped inside room bounds so nothing spills outside W1..W4
+    const roomW = (geo.bounds && geo.bounds.width) || 4000;
+    const roomD = (geo.bounds && geo.bounds.height) || 4000;
     ((appState && appState.objects) || []).forEach((obj) => {
-      const box = W.objectToWorldBox(obj, origin);
+      const safeW = Math.min(Math.max(50, Number(obj.w) || 300), roomW);
+      const safeD = Math.min(Math.max(5, Number(obj.d) || 300), roomD);
+      const safeObj = Object.assign({}, obj, {
+        w: safeW,
+        d: safeD,
+        x: Math.max(0, Math.min(roomW - safeW, Number(obj.x) || 0)),
+        y: Math.max(0, Math.min(roomD - safeD, Number(obj.y) || 0)),
+        h: Math.min(Math.max(50, Number(obj.h) || 500), wallH)
+      });
+      const box = W.objectToWorldBox(safeObj, origin);
+      const objOpacity = (safeObj.itemKey === 'shower_part' || (safeObj.label || '').includes('파티션')) ? 0.38 : 0.76;
       worldGroup.add(buildMeshFromWorldBox(
-        box, MAT_COLORS.furniture, MAT_COLORS.furnitureEdge, 0.90,
+        box, MAT_COLORS.furniture, MAT_COLORS.furnitureEdge, objOpacity,
         `obj_${box.id}`,
         { kind: 'object', objId: box.id, box }
       ));

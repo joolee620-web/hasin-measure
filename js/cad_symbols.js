@@ -92,14 +92,19 @@
         break;
       }
       case 'toilet': {
-        const tankH = h * 0.30;
+        const tankH = Math.max(8, h * 0.28);
+        const bowlTop = tankH - 2;
+        const bowlH = Math.max(10, h - bowlTop);
         const cx = w * 0.5;
-        const cy = tankH + (h - tankH) * 0.52;
-        const rx = w * 0.40;
-        const ry = (h - tankH) * 0.46;
-        parts.push(`<rect x="${(w * 0.1).toFixed(1)}" y="0" width="${(w * 0.8).toFixed(1)}" height="${tankH.toFixed(1)}" rx="2" fill="${f}" stroke="${stroke}" stroke-width="${med}"/>`);
+        const cy = bowlTop + bowlH * 0.50;
+        const rx = Math.max(6, w * 0.43);
+        const ry = bowlH * 0.50;
+        const neckW = Math.max(8, w * 0.52);
+        parts.push(`<rect x="${(cx - neckW * 0.5).toFixed(1)}" y="${(tankH - 3).toFixed(1)}" width="${neckW.toFixed(1)}" height="8" fill="${f}" stroke="${stroke}" stroke-width="${thin}"/>`);
         parts.push(`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${f}" stroke="${stroke}" stroke-width="${med}"/>`);
-        parts.push(`<ellipse cx="${cx.toFixed(1)}" cy="${(cy + ry * 0.06).toFixed(1)}" rx="${(rx * 0.68).toFixed(1)}" ry="${(ry * 0.68).toFixed(1)}" fill="none" stroke="${dim}" stroke-width="${thin}"/>`);
+        parts.push(`<ellipse cx="${cx.toFixed(1)}" cy="${(cy + ry * 0.08).toFixed(1)}" rx="${(rx * 0.68).toFixed(1)}" ry="${(ry * 0.66).toFixed(1)}" fill="none" stroke="${dim}" stroke-width="${thin}"/>`);
+        parts.push(`<rect x="${(w * 0.12).toFixed(1)}" y="0" width="${(w * 0.76).toFixed(1)}" height="${tankH.toFixed(1)}" rx="2.5" fill="rgba(17,23,34,0.92)" stroke="${stroke}" stroke-width="${med}"/>`);
+        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${(tankH * 0.48).toFixed(1)}" r="${Math.max(1.6, Math.min(w, tankH) * 0.12).toFixed(1)}" fill="none" stroke="${dim}" stroke-width="${thin}"/>`);
         break;
       }
       case 'basin': {
@@ -266,24 +271,31 @@
 
     let lblSvg = '';
     if (isThin) {
-      lblSvg = `<text x="${cx.toFixed(1)}" y="${(sy - 7).toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-weight="700" paint-order="stroke" stroke="#0B1018" stroke-width="3">${lblText}</text>`;
+      lblSvg = `<text x="${(sx + sw * 0.5).toFixed(1)}" y="${(sy + sd + 12).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="9" font-weight="700" paint-order="stroke" stroke="#0B1018" stroke-width="3">${lblText}</text>`;
     } else if (isTiny) {
-      // Offset small fixtures slightly inward with crisp dark halo
       const oy = sy + h + 12;
       lblSvg = `<text x="${cx.toFixed(1)}" y="${oy.toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8.5" font-weight="700" paint-order="stroke" stroke="#0B1018" stroke-width="3">${lblText}</text>`;
     } else {
-      const y1 = cy + (o.memo && isSel ? -7 : -2);
-      const y2 = cy + (o.memo && isSel ? 4 : 9);
-      lblSvg = `<text x="${cx.toFixed(1)}" y="${y1.toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="10" font-weight="700" paint-order="stroke" stroke="#0B1018" stroke-width="3">${lblText}</text>`
-        + `<text x="${cx.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="8.2" font-weight="600" font-family="monospace" paint-order="stroke" stroke="#0B1018" stroke-width="2.5">${dimText}</text>`;
+      const yOff = key === 'tub' ? -14 : (key === 'basin' ? -10 : (key === 'toilet' ? 8 : 0));
+      const y1 = cy + yOff + (o.memo && isSel ? -7 : -2);
+      const y2 = cy + yOff + (o.memo && isSel ? 4 : 9);
+      lblSvg = `<text x="${cx.toFixed(1)}" y="${y1.toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-weight="700" paint-order="stroke" stroke="#0B1018" stroke-width="3">${lblText}</text>`
+        + `<text x="${cx.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="8" font-weight="600" font-family="monospace" paint-order="stroke" stroke="#0B1018" stroke-width="2.5">${dimText}</text>`;
       if (o.memo && isSel) {
-        lblSvg += `<text x="${cx.toFixed(1)}" y="${(cy + 15).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8" font-weight="600" paint-order="stroke" stroke="#0B1018" stroke-width="2.5">${esc(o.memo)}</text>`;
+        lblSvg += `<text x="${cx.toFixed(1)}" y="${(cy + yOff + 15).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-size="8" font-weight="600" paint-order="stroke" stroke="#0B1018" stroke-width="2.5">${esc(o.memo)}</text>`;
       }
     }
 
-    const symInner = drawSymbolGeometry(key, w, h, stroke, strokeW, fill);
+    const rot = Number.isFinite(Number(o.rot)) ? Number(o.rot) : 0;
+    const isQuarter = Math.abs(Math.round(rot) % 180) === 90;
+    const drawW = isQuarter ? h : w;
+    const drawH = isQuarter ? w : h;
+    const symInner = drawSymbolGeometry(key, drawW, drawH, stroke, strokeW, fill);
+    const xf = rot
+      ? `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot}) translate(${(-drawW / 2).toFixed(1)},${(-drawH / 2).toFixed(1)})`
+      : `translate(${sx.toFixed(1)},${sy.toFixed(1)})`;
     return `<g data-obj-id="${esc(o.id)}" style="cursor:pointer;">`
-      + `<g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)})">${symInner}</g>`
+      + `<g transform="${xf}">${symInner}</g>`
       + lblSvg
       + `</g>`;
   }

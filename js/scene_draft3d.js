@@ -22,8 +22,8 @@
     st.id = 'draft3dStyles';
     st.textContent = `
       .draft3d-bar {
-        position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
-        z-index: 40; display: flex; align-items: center; gap: 4px; padding: 4px;
+        position: fixed; bottom: calc(136px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+        z-index: 66; display: flex; align-items: center; gap: 4px; padding: 4px;
         border-radius: 999px; background: rgba(11,16,24,0.92);
         border: 1px solid rgba(148,163,184,0.34); backdrop-filter: blur(10px);
       }
@@ -39,8 +39,8 @@
         background: rgba(248,113,113,0.22); border-color: #F87171; color: #FEE2E2;
       }
       .draft3d-hud {
-        position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%);
-        z-index: 40; padding: 4px 10px; border-radius: 8px;
+        position: fixed; bottom: calc(178px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+        z-index: 66; padding: 4px 10px; border-radius: 8px;
         background: rgba(11,16,24,0.9); border: 1px solid rgba(148,163,184,0.28);
         color: #E2E8F0; font-size: 10.5px; font-weight: 700; font-family: monospace;
         pointer-events: none; display: none; white-space: nowrap;
@@ -258,6 +258,7 @@
 
   root.HasinDraft3D = {
     init,
+    resetMode: () => setMode('select'),
     onSceneRender,
     handleTap,
     handlePointerMove,
